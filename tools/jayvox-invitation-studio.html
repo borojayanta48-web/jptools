@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426">
+<title>JayVox Invitation Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Allura&family=Bebas+Neue&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes&family=Libre+Baskerville:wght@400;700&family=Lato:wght@400;700;900&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Pacifico&family=Playfair+Display:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#071321;--panel:#102139;--panel2:#162b45;--line:#2b4765;--text:#f1f6ff;--muted:#9bb0c8;--cyan:#55d9f5;--blue:#399cff;--violet:#9a7cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#19395a 0,transparent 35%),var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0d1d31;border-bottom:1px solid #29415e;position:sticky;top:0;z-index:20}
+header img{width:45px;height:45px;object-fit:cover;border-radius:11px}header h1{font-size:19px;margin:0}header small{color:#91a9c4;letter-spacing:1.4px;font-size:9px}
+.wrap{max-width:1250px;margin:18px auto;padding:0 14px}.hero{border:1px solid #31577b;border-radius:18px;padding:17px 20px;background:linear-gradient(115deg,#19466a,#24254f);margin-bottom:15px}.hero b{font-size:20px}.hero p{color:#c0d1e5;font-size:13px;margin:5px 0 0}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr) 260px;gap:13px;align-items:start}
+.panel{background:linear-gradient(145deg,#142943,#0d1d31);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.panel h2{font-size:14px;margin:0 0 12px}.group{border-top:1px solid #29415e;padding-top:12px;margin-top:12px}.group:first-of-type{border:0;padding:0;margin:0}
+label{display:block;color:#b9cbe0;font-size:11px;font-weight:650;margin:0 0 5px}
+input,select,textarea{width:100%;background:#08182a;color:#f1f6ff;border:1px solid #355371;border-radius:9px;padding:9px 10px;font:inherit;font-size:12px;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:#55c9f5;box-shadow:0 0 0 2px #55c9f522}
+textarea{resize:vertical;min-height:55px}.field{margin:8px 0}.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}
+button{font:600 12px inherit;cursor:pointer;border:1px solid #3b5878;background:#203a56;color:#e6f3ff;border-radius:9px;padding:9px 10px}
+button:hover{filter:brightness(1.13)}button:active{transform:scale(.98)}
+.primary{background:linear-gradient(110deg,#35c9dd,#398ef0);color:#06182a;border:0;font-weight:800}.small{padding:7px 8px;font-size:11px}.danger{background:#48283a;border-color:#744158;color:#ffd8e1}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn-grid button{min-height:35px}
+.canvas-area{background:#091728;border:1px solid #29435f;border-radius:16px;padding:13px;min-width:0}
+.canvas-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.canvas-toolbar button{font-size:11px}
+.stage{display:flex;justify-content:center;align-items:center;min-height:440px;overflow:auto;background:radial-gradient(#203b58 1px,transparent 1px);background-size:16px 16px;border-radius:12px;padding:12px}
+.canvas-shell{width:min(100%,520px);position:relative;box-shadow:0 16px 40px #0008;line-height:0}
+canvas{display:block;width:100%;height:auto}
+.tip{color:#8fa6c0;font-size:10px;line-height:1.5;margin:9px 2px 0}
+.theme-swatches{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:27px;height:27px;padding:0;border-radius:50%;border:2px solid #ffffff55}
+.font-preview{font-size:11px;color:#91a9c4;margin-top:4px}
+.layers{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow:auto}.layer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px;border-radius:8px;background:#0b1b2e;border:1px solid #29415e;font-size:11px}.layer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layer button{padding:4px 7px}
+.badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#193d5a;color:#a9eaff;font-size:10px}
+.template-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.template{padding:8px;text-align:left;min-height:54px;font-size:11px}.template strong{display:block;font-size:12px;margin-bottom:3px}
+.footer{text-align:center;color:#748ca7;font-size:10px;margin:16px}
+@media(max-width:950px){.layout{grid-template-columns:245px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .group{margin:0;border:0;padding:0}}
+@media(max-width:650px){header{padding:10px 12px}.wrap{margin:11px auto;padding:0 9px}.hero{padding:14px}.layout{display:flex;flex-direction:column}.layout>*,.right{width:100%}.right{display:block}.right .group{margin-top:12px;padding-top:12px;border-top:1px solid #29415e}.stage{min-height:320px;padding:6px}.canvas-area{padding:8px}.panel{padding:12px}.template-list{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="../index.html"><img src="../images/logo.jpg" alt="JayVox logo"></a><div><h1>🌸 JayVox Invitation Studio</h1><small>DESIGN · PERSONALISE · CELEBRATE</small></div></header>
+<div class="wrap">
+<section class="hero"><b>Create invitations that feel special.</b><p>Choose a design, personalise the wording, add your own photos and decorations, then export your card.</p></section>
+<div class="layout">
+<aside class="panel">
+<h2>🎨 Templates & design</h2>
+<div class="group"><label>Invitation type</label><select id="category"><option value="wedding">💍 Wedding</option><option value="birthday">🎂 Birthday</option><option value="anniversary">💑 Anniversary</option><option value="engagement">💐 Engagement</option><option value="baby">👶 Baby shower</option><option value="house">🏠 Housewarming</option><option value="graduation">🎓 Graduation</option><option value="party">🎉 Party</option><option value="festival">🪔 Festival</option><option value="custom">✨ Custom event</option></select></div>
+<div class="group"><label>Choose a template</label><div class="template-list">
+<button class="template" onclick="applyTemplate('royal')"><strong>👑 Royal Gold</strong>Maroon · ornate</button>
+<button class="template" onclick="applyTemplate('floral')"><strong>🌸 Floral Blush</strong>Soft · romantic</button>
+<button class="template" onclick="applyTemplate('minimal')"><strong>🤍 Minimal</strong>Clean · modern</button>
+<button class="template" onclick="applyTemplate('night')"><strong>🌙 Midnight</strong>Navy · celestial</button>
+<button class="template" onclick="applyTemplate('botanical')"><strong>🌿 Botanical</strong>Sage · natural</button>
+<button class="template" onclick="applyTemplate('assam')"><strong>🪷 Assamese</strong>Traditional red</button>
+</div></div>
+<div class="group"><label>Card background</label><div class="theme-swatches" id="swatches">
+<button class="swatch" style="background:#681e32" onclick="setBackground('#681e32')"></button><button class="swatch" style="background:#f7e9d2" onclick="setBackground('#f7e9d2')"></button><button class="swatch" style="background:#eacbd0" onclick="setBackground('#eacbd0')"></button><button class="swatch" style="background:#102642" onclick="setBackground('#102642')"></button><button class="swatch" style="background:#dce8d8" onclick="setBackground('#dce8d8')"></button><button class="swatch" style="background:#fff" onclick="setBackground('#ffffff')"></button>
+</div><div class="field"><label for="customBg">Custom background colour</label><input id="customBg" type="color" value="#681e32" onchange="setBackground(this.value)"></div></div>
+<div class="group"><label>Card format</label><select id="format" onchange="changeFormat()"><option value="portrait">Portrait · 5 × 7</option><option value="square">Square · 1:1</option><option value="landscape">Landscape · 7 × 5</option></select></div>
+<div class="group"><label>Quick decorations</label><div class="btn-grid"><button onclick="addText('✦')">✦ Sparkle</button><button onclick="addText('❀')">❀ Flower</button><button onclick="addText('♡')">♡ Heart</button><button onclick="addText('🪷')">🪷 Lotus</button><button onclick="addText('✨')">✨ Stars</button><button onclick="addText('🕊')">🕊 Dove</button></div></div>
+</aside>
+<section class="canvas-area">
+<div class="canvas-toolbar"><button class="primary" onclick="addText()">＋ Add text</button><button onclick="document.getElementById('imageUpload').click()">🖼 Add image</button><input id="imageUpload" type="file" accept="image/*" multiple hidden onchange="uploadImages(this.files);this.value=''"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="deleteSelected()">Delete</button><button onclick="zoom(-.1)">−</button><span class="badge" id="zoomLabel">100%</span><button onclick="zoom(.1)">＋</button></div>
+<div class="stage"><div class="canvas-shell"><canvas id="card" width="600" height="840"></canvas></div></div>
+<p class="tip">Tap an item to select it. Drag to move; use the corner handles to resize and the top handle to rotate. On phones, use touch gestures. Upload transparent PNG stickers or photos.</p>
+</section>
+<aside class="panel right">
+<div>
+<h2>✍️ Text editor</h2>
+<div class="field"><label>Selected text</label><textarea id="textValue" placeholder="Select a text item on the card"></textarea></div>
+<div class="field"><label>Font family</label><select id="font" onchange="updateText()">
+<option>Playfair Display</option><option>Cormorant Garamond</option><option>Great Vibes</option><option>Allura</option><option>Alex Brush</option><option>Dancing Script</option><option>Pacifico</option><option>Cinzel</option><option>Libre Baskerville</option><option>Montserrat</option><option>Poppins</option><option>Lato</option><option>Oswald</option><option>Anton</option><option>Bebas Neue</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option>
+</select><div class="font-preview" id="fontPreview">The quick brown fox · Preview</div></div>
+<div class="row"><div class="field"><label>Font size</label><input id="fontSize" type="number" min="8" max="160" value="32" onchange="updateText()"></div><div class="field"><label>Text colour</label><input id="fontColor" type="color" value="#f8e7c5" onchange="updateText()"></div></div>
+<div class="row"><button onclick="toggleStyle('fontWeight','bold')">B Bold</button><button onclick="toggleStyle('fontStyle','italic')"><i>I Italic</i></button><button onclick="alignText('center')">Center</button></div>
+<div class="field"><label>Text alignment</label><select id="align" onchange="updateText()"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div>
+<div class="row"><button onclick="bringForward()">Bring forward</button><button onclick="sendBack()">Send backward</button></div>
+</div>
+<div class="group">
+<h2>🖼 Selected image</h2>
+<div class="field"><label>Opacity</label><input id="opacity" type="range" min="10" max="100" value="100" oninput="updateOpacity()"></div>
+<div class="row"><button onclick="rotate(-15)">↶ Rotate</button><button onclick="rotate(15)">↷ Rotate</button></div>
+<div class="row" style="margin-top:7px"><button onclick="bringForward()">To front</button><button onclick="sendBack()">To back</button></div>
+</div>
+<div class="group">
+<h2>🧩 Layers</h2><div id="layers" class="layers"><div class="tip">Your text and images will appear here.</div></div>
+</div>
+<div class="group">
+<h2>📤 Export invitation</h2><div class="btn-grid"><button class="primary" onclick="downloadPNG()">Download PNG</button><button class="primary" onclick="downloadPDF()">Download PDF</button><button onclick="saveProject()">Save project</button><button onclick="document.getElementById('projectFile').click()">Open project</button><input type="file" id="projectFile" accept=".json,application/json" hidden onchange="openProject(this.files[0]);this.value=''"></div>
+<p class="tip">PNG and PDF export use the card dimensions. Project files let you continue editing later in this browser or another device.</p>
+</div>
+</aside>
+</div>
+<div class="footer">JayVox Hub · Invitation Studio · Your designs stay on your device unless you share them.</div>
+</div>
+<script>
+const canvas=new fabric.Canvas('card',{preserveObjectStacking:true,selection:true});let undoStack=[],redoStack=[],zoomLevel=1,bg='#681e32',restoring=false;
+const $=id=>document.getElementById(id);
+function saveState(){if(restoring)return;undoStack.push(JSON.stringify(canvas));if(undoStack.length>35)undoStack.shift();redoStack=[]}
+canvas.on('object:modified',()=>{saveState();renderLayers()});canvas.on('object:added',()=>{if(!restoring)renderLayers()});canvas.on('object:removed',renderLayers);canvas.on('selection:created',syncControls);canvas.on('selection:updated',syncControls);canvas.on('selection:cleared',syncControls);
+function setBackground(color){bg=color;canvas.setBackgroundColor(color,canvas.renderAll.bind(canvas));$('customBg').value=color;saveState()}
+function addText(text){let value=text||'Double-click to edit';let obj=new fabric.Textbox(value,{left:300,top:canvas.height/2,width:470,fontFamily:'Playfair Display',fontSize:34,fill:contrastColor(bg),textAlign:'center',originX:'center',originY:'center',editable:true,splitByGrapheme:true});canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveState();syncControls()}
+function contrastColor(hex){let c=hex.replace('#','');if(c.length!==6)return '#ffffff';let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);return (r*.299+g*.587+b*.114)>155?'#263246':'#fff4dc'}
+function applyTemplate(name){let configs={
+royal:{bg:'#681e32',ink:'#f8dfad',accent:'#d6aa59',title:'Wedding Invitation',subtitle:'Together with our families',main:'Aarav  &  Ananya',detail:'REQUEST THE PLEASURE OF YOUR COMPANY\\nSaturday, 18 January 2027 · 6:30 PM\\nThe Royal Garden, Guwahati',footer:'DINNER & CELEBRATION TO FOLLOW'},
+floral:{bg:'#f1dce0',ink:'#633c4b',accent:'#a56c7b',title:'You’re Invited',subtitle:'A day full of love and joy',main:'Aarav & Ananya',detail:'PLEASE JOIN US TO CELEBRATE\\nSaturday · 18 January · 6:30 PM\\nThe Garden Hall',footer:'WITH LOVE, OUR FAMILIES'},
+minimal:{bg:'#f5f0e7',ink:'#26364a',accent:'#b38b5b',title:'THE CELEBRATION',subtitle:'An invitation to share a special day',main:'AARAV  /  ANANYA',detail:'SATURDAY, 18 JANUARY 2027\\n6:30 IN THE EVENING\\nGUWAHATI · ASSAM',footer:'KINDLY JOIN US'},
+night:{bg:'#102642',ink:'#e7d8ff',accent:'#8bb9df',title:'An Evening to Remember',subtitle:'Under the stars, together',main:'Aarav & Ananya',detail:'YOU ARE CORDIALLY INVITED\\n18 JANUARY 2027 · 6:30 PM\\nMOONLIGHT LAWN, GUWAHATI',footer:'CELEBRATE WITH US'},
+botanical:{bg:'#dce8d8',ink:'#314b3b',accent:'#78977a',title:'A Special Invitation',subtitle:'Gathered in love and gratitude',main:'Aarav & Ananya',detail:'PLEASE CELEBRATE WITH US\\n18 January 2027 · 6:30 PM\\nThe Garden House',footer:'WITH WARM WISHES'},
+assam:{bg:'#7c2635',ink:'#fff0d2',accent:'#e7bd70',title:'শুভ বিবাহ',subtitle:'With blessings of our families',main:'Aarav  &  Ananya',detail:'আপোনালোকৰ উপস্থিতি একান্তই কাম্য\\n১৮ জানুৱাৰী ২০২৭ · সন্ধিয়া ৬:৩০ বজা\\nগুৱাহাটী, অসম',footer:'সাদৰে নিমন্ত্ৰণ জনালোঁ'}
+};let c=configs[name];if(!c)return;canvas.clear();bg=c.bg;canvas.setBackgroundColor(bg);let w=canvas.width,h=canvas.height;
+let border=new fabric.Rect({left:22,top:22,width:w-44,height:h-44,fill:'transparent',stroke:c.accent,strokeWidth:3,rx:3,ry:3,selectable:true});canvas.add(border);
+let inner=new fabric.Rect({left:34,top:34,width:w-68,height:h-68,fill:'transparent',stroke:c.accent,strokeWidth:1,rx:2,ry:2});canvas.add(inner);
+function tx(t,y,size,font,opts={}){canvas.add(new fabric.Textbox(t,{left:w/2,top:y,width:w-100,originX:'center',fontFamily:font,fontSize:size,fill:c.ink,textAlign:'center',lineHeight:1.25,...opts}))}
+tx('✦  ❀  ✦',70,27,'Georgia',{fill:c.accent});
+tx(c.title,145,32,name==='assam'?'Noto Serif Bengali':'Cinzel',{fontWeight:'600'});
+tx(c.subtitle,218,19,'Cormorant Garamond');
+tx('❦',270,35,'Georgia',{fill:c.accent});
+tx(c.main,335,name==='minimal'?35:43,name==='floral'?'Great Vibes':'Playfair Display',{fontWeight:'600'});
+tx(c.detail,465,20,name==='assam'?'Noto Serif Bengali':'Lato',{lineHeight:1.55});
+tx('❦',665,35,'Georgia',{fill:c.accent});
+tx(c.footer,725,15,'Montserrat',{charSpacing:100});
+canvas.renderAll();saveState();renderLayers();$('category').value=name==='floral'?'anniversary':name==='assam'?'wedding':'wedding'}
+function uploadImages(files){[...files].forEach(file=>{if(!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=e=>fabric.Image.fromURL(e.target.result,img=>{let maxW=canvas.width*.62,maxH=canvas.height*.48,scale=Math.min(maxW/img.width,maxH/img.height,1);img.set({left:canvas.width/2,top:canvas.height/2,originX:'center',originY:'center',scaleX:scale,scaleY:scale,cornerColor:'#50d5ff',borderColor:'#50d5ff',transparentCorners:false});canvas.add(img);canvas.setActiveObject(img);canvas.renderAll();saveState();renderLayers()},{crossOrigin:'anonymous'});reader.readAsDataURL(file)})}
+function selected(){return canvas.getActiveObject()}
+function syncControls(){let o=selected();$('textValue').value=o&&o.type==='textbox'?o.text:'';if(o&&o.type==='textbox'){$('font').value=o.fontFamily||'Playfair Display';$('fontSize').value=o.fontSize||32;$('fontColor').value=toHex(o.fill)||'#ffffff';$('align').value=o.textAlign||'center'}$('opacity').value=o?Math.round((o.opacity??1)*100):100;renderLayers()}
+function toHex(color){try{return new fabric.Color(color).toHex()}catch{return '#ffffff'}}
+function updateText(){let o=selected();if(!o||o.type!=='textbox')return;o.set({text:$('textValue').value,fontFamily:$('font').value,fontSize:Math.max(8,Math.min(160,Number($('fontSize').value)||32)),fill:$('fontColor').value,textAlign:$('align').value});canvas.requestRenderAll();saveState();$('fontPreview').style.fontFamily=$('font').value}
+$('textValue').addEventListener('input',()=>{let o=selected();if(o&&o.type==='textbox'){o.set('text',$('textValue').value);canvas.requestRenderAll();saveState()}});
+function toggleStyle(prop,val){let o=selected();if(!o||o.type!=='textbox')return;o.set(prop,o[prop]===val?'normal':val);canvas.requestRenderAll();saveState()}
+function alignText(v){$('align').value=v;updateText()}
+function updateOpacity(){let o=selected();if(o){o.set('opacity',Number($('opacity').value)/100);canvas.requestRenderAll();saveState()}}
+function rotate(n){let o=selected();if(o){o.rotate((o.angle||0)+n);canvas.requestRenderAll();saveState()}}
+function bringForward(){let o=selected();if(o){canvas.bringForward(o);canvas.requestRenderAll();saveState();renderLayers()}}
+function sendBack(){let o=selected();if(o){canvas.sendBackwards(o);canvas.requestRenderAll();saveState();renderLayers()}}
+function deleteSelected(){let o=selected();if(o){canvas.remove(o);canvas.discardActiveObject();canvas.requestRenderAll();saveState();renderLayers()}}
+function renderLayers(){let objects=canvas.getObjects().slice().reverse();$('layers').innerHTML=objects.length?objects.map((o,i)=>`<div class="layer"><span>${o.type==='image'?'🖼 Image': '✍️ '+(o.text||'Shape').slice(0,24)}</span><button onclick="selectLayer(${canvas.getObjects().indexOf(o)})">Select</button></div>`).join(''):'<div class="tip">Your text and images will appear here.</div>'}
+function selectLayer(i){let o=canvas.item(i);canvas.setActiveObject(o);canvas.requestRenderAll();syncControls()}
+function zoom(n){zoomLevel=Math.max(.5,Math.min(1.5,zoomLevel+n));$('zoomLabel').textContent=Math.round(zoomLevel*100)+'%';canvas.setZoom(zoomLevel);canvas.setWidth(canvas.getWidth());canvas.requestRenderAll()}
+function changeFormat(){let f=$('format').value;let dims=f==='square'?[800,800]:f==='landscape'?[840,600]:[600,840];canvas.setDimensions({width:dims[0],height:dims[1]});canvas.setZoom(1);zoomLevel=1;$('zoomLabel').textContent='100%';canvas.requestRenderAll();saveState()}
+function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(canvas));let state=undoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;renderLayers()})}
+function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(canvas));let state=redoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;renderLayers()})}
+function downloadPNG(){canvas.discardActiveObject();canvas.renderAll();let a=document.createElement('a');a.download='jayvox-invitation.png';a.href=canvas.toDataURL({format:'png',multiplier:2});a.click()}
+function downloadPDF(){canvas.discardActiveObject();canvas.renderAll();let data=canvas.toDataURL({format:'png',multiplier:2});let {jsPDF}=window.jspdf;let pdf=new jsPDF({orientation:canvas.width>canvas.height?'landscape':'portrait',unit:'px',format:[canvas.width,canvas.height]});pdf.addImage(data,'PNG',0,0,canvas.width,canvas.height);pdf.save('jayvox-invitation.pdf')}
+function saveProject(){let data={version:1,canvas:canvas.toJSON(),format:$('format').value};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jayvox-invitation-project.json';a.click();URL.revokeObjectURL(a.href)}
+function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);restoring=true;canvas.loadFromJSON(data.canvas,()=>{canvas.renderAll();restoring=false;renderLayers();saveState()});$('format').value=data.format||'portrait'}catch{alert('Could not open this project file.')}};r.readAsText(file)}
+applyTemplate('royal');undoStack=[];
+</script>
+</body>
+</html>
