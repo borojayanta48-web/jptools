@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426">
+<title>JayVox Font Studio | Free TTF Font Downloader</title>
+<style>
+:root{--bg:#071426;--panel:#10243b;--panel2:#172f49;--line:#294966;--text:#edf5ff;--muted:#9bb0c8;--cyan:#38c8e8;--blue:#397fe8;--danger:#e66c7c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#173d5b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#09182bea;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px max(16px,calc((100% - 1250px)/2));display:flex;align-items:center;gap:12px}
+.logo{width:45px;height:45px;border-radius:13px;background:linear-gradient(135deg,#183d5c,#245a79);display:grid;place-items:center;font-size:26px}.brand{font-weight:800;font-size:20px}.tag{font-size:10px;letter-spacing:2px;color:var(--muted)}
+main{max-width:1250px;margin:auto;padding:22px 16px 60px}.hero{padding:24px;border:1px solid #315779;border-radius:22px;background:linear-gradient(120deg,#12324c,#18264b);margin-bottom:18px}.hero h1{margin:0 0 7px;font-size:clamp(25px,4vw,38px)}.hero p{color:#c1d2e5;margin:0;max-width:750px}
+.controls,.panel{background:linear-gradient(145deg,#10243a,#0c1c30);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:16px}
+.searchrow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px}input,select,textarea{width:100%;background:#07182a;color:var(--text);border:1px solid #365575;border-radius:11px;padding:12px 13px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38c8e822}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.chip,button{border:1px solid #3b5b79;background:#1b3854;color:#edf6ff;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}.chip.active,button.primary{background:linear-gradient(120deg,#1caacb,#347be4);border-color:transparent}.chip:hover,button:hover{filter:brightness(1.15)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:17px 2px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.font-card{min-width:0;background:linear-gradient(145deg,#122941,#0e2034);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:9px}.font-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.font-name{font-weight:750;font-size:16px;overflow-wrap:anywhere}.category{font-size:11px;color:#93bad5;background:#1a3853;padding:3px 8px;border-radius:20px;white-space:nowrap}.preview{min-height:83px;border-radius:10px;background:#f4f0e9;color:#182334;padding:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}.font-meta{font-size:11px;color:var(--muted)}.card-actions{display:flex;gap:7px;margin-top:auto}.card-actions button{flex:1;font-size:12px;padding:8px 5px}.fav{background:#26354b}.fav.on{color:#ffcb67}.status{padding:12px;border-radius:11px;background:#142b42;color:#b8cce1;margin:12px 0}.status.error{color:#ffc0c7;background:#3a202d}.status.ok{color:#a8f0cb;background:#12352e}.empty{text-align:center;padding:45px 12px;color:var(--muted)}.loading{display:inline-block;width:15px;height:15px;border:2px solid #55718e;border-top-color:#42d3ec;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+footer{text-align:center;color:#8298b1;font-size:12px;margin-top:35px}.fine{font-size:12px;color:#90a8c0}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:15px;z-index:30}.modal.show{display:flex}.modalbox{max-width:550px;width:100%;background:#10243a;border:1px solid #42617f;border-radius:18px;padding:20px}.modalbox h2{margin-top:0}.close{float:right}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){header{padding:10px 13px}.brand{font-size:17px}.hero{padding:18px}.searchrow{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.preview{min-height:75px}.controls,.panel{padding:13px}}
+</style></head>
+<body>
+<header><div class="logo">🔤</div><div><div class="brand">JayVox Font Studio</div><div class="tag">DISCOVER · PREVIEW · DOWNLOAD</div></div></header>
+<main>
+<section class="hero"><h1>Find your perfect font.</h1><p>Explore thousands of open-source typefaces, preview them with your own words and download genuine TTF files for your designs, invitations, documents and creative projects.</p></section>
+<section class="controls">
+ <div class="searchrow"><input id="search" type="search" placeholder="Search fonts — e.g. Roboto, script, display…"><select id="sort"><option value="popular">Popular picks first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div>
+ <div class="chips" id="categories"><button class="chip active" data-cat="all">All fonts</button><button class="chip" data-cat="serif">Serif</button><button class="chip" data-cat="sans">Sans serif</button><button class="chip" data-cat="handwriting">Handwriting</button><button class="chip" data-cat="display">Display</button><button class="chip" data-cat="monospace">Monospace</button><button class="chip" data-cat="favorites">♥ Favorites</button></div>
+ <div style="margin-top:13px"><label class="muted" for="sample">Live preview text</label><input id="sample" value="The quick brown fox jumps over the lazy dog" maxlength="90"></div>
+</section>
+<div class="toolbar"><div><strong id="count">Loading font catalogue…</strong><div class="muted" id="subcount">Connecting to the Google Fonts open-source repository</div></div><button id="retry">↻ Reload catalogue</button></div>
+<div id="status" class="status"><span class="loading"></span> Loading the font library. The first load may take a few seconds.</div>
+<div id="grid" class="grid"></div>
+<div id="moreWrap" style="text-align:center;margin:20px;display:none"><button class="primary" id="more">Load more fonts</button></div>
+<section class="panel" style="margin-top:22px"><h3 style="margin:0 0 6px">About font licences</h3><p class="fine">Fonts are sourced from the official Google Fonts open-source repository. Most use the SIL Open Font License; some use Apache or other licences. Always check the individual font's licence before commercial use or redistribution. JayVox does not claim ownership of these typefaces.</p><p class="fine">TTF downloads are hosted by GitHub's Google Fonts repository. An internet connection is required to browse and download fonts.</p></section>
+<footer>JayVox Hub · Font Studio · Open-source typefaces for everyone</footer>
+</main>
+<div class="modal" id="licenseModal"><div class="modalbox"><button class="close" onclick="closeModal()">✕</button><h2 id="modalTitle">Font licence</h2><p id="modalText">Licence details are provided by the font project.</p><p class="fine">Please read the licence included with the font before commercial use. The licence may require attribution or preserve the font's reserved name.</p><button class="primary" onclick="closeModal()">Got it</button></div></div>
+<script>
+const TREE_URL='https://api.github.com/repos/google/fonts/git/trees/main?recursive=1';
+const RAW='https://raw.githubusercontent.com/google/fonts/main/';
+const POPULAR=['Roboto','Open Sans','Lato','Montserrat','Poppins','Oswald','Playfair Display','Merriweather','Nunito','Raleway','Inter','Roboto Slab','Dancing Script','Pacifico','Lobster','Caveat','Great Vibes','Cinzel','Bebas Neue','Anton','Ubuntu','Noto Sans','Noto Serif','Source Sans 3','DM Sans','Libre Baskerville','Cormorant Garamond','Abril Fatface','Permanent Marker','Comfortaa'];
+let fonts=[],filtered=[],shown=0,category='all',loaded=false;
+const $=id=>document.getElementById(id);
+function slugName(path){return path.split('/').pop().replace(/\.ttf$/i,'').replace(/[-_]/g,' ')}
+function familyName(path){return path.split('/')[1].replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+function classify(name){let n=name.toLowerCase();if(/mono|code|console|courier/.test(n))return'monospace';if(/script|hand|cursive|callig|dancing|caveat|pacifico|lobster|great vibes|satisfy|allura|sacramento|cookie|kaushan|parisienne|marck|kalam|patrick/.test(n))return'handwriting';if(/serif|slab|baskerville|bodoni|didot|cinzel|lora|merriweather|playfair|cormorant|abril|dm serif|libre/.test(n))return'serif';if(/display|bebas|anton|oswald|impact|black ops|bungee|righteous|passion|staatliches|ultra/.test(n))return'display';return'sans'}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showStatus(msg,type=''){ $('status').className='status '+type;$('status').textContent=msg}
+async function loadCatalog(){
+ $('retry').disabled=true;showStatus('Loading font catalogue from GitHub…');
+ try{
+  let response=await fetch(TREE_URL,{headers:{'Accept':'application/vnd.github+json'}});
+  if(!response.ok)throw Error(response.status===403?'GitHub rate limit reached. Please wait a little and reload.':'Could not reach the font catalogue ('+response.status+').');
+  let data=await response.json();if(!Array.isArray(data.tree))throw Error('Unexpected catalogue response.');
+  if(data.truncated)console.warn('GitHub returned a truncated repository tree.');
+  const map=new Map();
+  for(const item of data.tree){if(item.type!=='blob'||!item.path.startsWith('ofl/')||!item.path.toLowerCase().endsWith('.ttf'))continue;
+   let parts=item.path.split('/');if(parts.length!==3)continue;let family=familyName(item.path);
+   if(!map.has(family))map.set(family,{name:family,files:[],category:classify(family),path:parts[1]});
+   map.get(family).files.push({name:slugName(item.path),path:item.path});
+  }
+  fonts=[...map.values()].map(f=>({...f,files:f.files.sort((a,b)=>a.name.localeCompare(b.name))}));
+  fonts.sort((a,b)=>{let ai=POPULAR.indexOf(a.name),bi=POPULAR.indexOf(b.name);if(ai<0)ai=9999;if(bi<0)bi=9999;return ai-bi||a.name.localeCompare(b.name)});
+  loaded=true;showStatus('Catalogue loaded successfully. Browse and download individual TTF files.','ok');applyFilters();
+ }catch(e){showStatus(e.message+' Check your connection and try again.','error');$('count').textContent='Catalogue unavailable';$('subcount').textContent='The font catalogue needs an internet connection.'}
+ finally{$('retry').disabled=false}
+}
+function applyFilters(){
+ let q=$('search').value.trim().toLowerCase(),sort=$('sort').value;
+ filtered=fonts.filter(f=>(category==='all'||(category==='favorites'?isFav(f.name):f.category===category))&&(!q||(f.name+' '+f.category+' '+f.files.map(x=>x.name).join(' ')).toLowerCase().includes(q)));
+ if(sort==='az')filtered.sort((a,b)=>a.name.localeCompare(b.name));if(sort==='za')filtered.sort((a,b)=>b.name.localeCompare(a.name));
+ shown=0;$('grid').innerHTML='';renderMore();$('count').textContent=filtered.length.toLocaleString()+' font families';$('subcount').textContent='Open-source catalogue · '+fonts.length.toLocaleString()+' families indexed';if(!filtered.length){$('grid').innerHTML='<div class="empty">No fonts match your search.</div>';return}loadMore();
+}
+function isFav(n){try{return JSON.parse(localStorage.getItem('jv-font-favs')||'[]').includes(n)}catch{return false}}
+function toggleFav(n){let a=[];try{a=JSON.parse(localStorage.getItem('jv-font-favs')||'[]')}catch{};a=a.includes(n)?a.filter(x=>x!==n):[...a,n];localStorage.setItem('jv-font-favs',JSON.stringify(a));applyFilters()}
+function renderMore(){$('moreWrap').style.display=shown<filtered.length?'block':'none'}
+function loadMore(){let end=Math.min(shown+30,filtered.length);for(let i=shown;i<end;i++)$('grid').appendChild(makeCard(filtered[i]));shown=end;renderMore()}
+function makeCard(f){
+ let card=document.createElement('article');card.className='font-card';
+ let variants=f.files.slice(0,8).map(x=>`<option value="${safe(x.path)}">${safe(x.name)}</option>`).join('');
+ let fam=f.name.replace(/'/g,"\\'");
+ card.innerHTML=`<div class="font-head"><div class="font-name">${safe(f.name)}</div><span class="category">${safe(f.category)}</span></div><div class="preview" data-family="${safe(f.name)}">${safe($('sample').value||'Aa Bb Cc 123')}</div><div class="font-meta">${f.files.length} TTF file${f.files.length===1?'':'s'} · Google Fonts repository</div><select class="variant">${variants}</select><div class="card-actions"><button class="primary download">⬇ TTF</button><button class="fav ${isFav(f.name)?'on':''}">${isFav(f.name)?'♥':'♡'}</button><button class="license">Licence</button></div>`;
+ let preview=card.querySelector('.preview');loadPreview(f.name,preview);
+ card.querySelector('.download').onclick=()=>downloadFont(card.querySelector('.variant').value,card.querySelector('.variant').selectedOptions[0].text);
+ card.querySelector('.fav').onclick=()=>toggleFav(f.name);
+ card.querySelector('.license').onclick=()=>openLicense(f);
+ return card;
+}
+const previewLoaded=new Set();
+function loadPreview(name,el){
+ if(previewLoaded.has(name)){el.style.fontFamily='"'+name+'",sans-serif';return}
+ let link=document.createElement('link');link.rel='stylesheet';link.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name.replace(/ /g,'+'))+':wght@400;700&display=swap';document.head.appendChild(link);previewLoaded.add(name);el.style.fontFamily='"'+name+'",sans-serif';
+}
+async function downloadFont(path,name){
+ let btn=event?.currentTarget;try{if(btn){btn.disabled=true;btn.textContent='Preparing…'}
+ let r=await fetch(RAW+path);if(!r.ok)throw Error('Download source returned '+r.status);
+ let blob=await r.blob();let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(name.replace(/[^a-z0-9-_ ]/gi,'').replace(/\s+/g,'-')||'font')+'.ttf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(e){alert('Could not download this font automatically. Open the original TTF file instead.');window.open(RAW+path,'_blank','noopener')}
+ finally{if(btn){btn.disabled=false;btn.textContent='⬇ TTF'}}
+}
+function openLicense(f){$('modalTitle').textContent=f.name+' — licence';$('modalText').textContent='The Google Fonts repository stores the font files in the open-source collection. The family directory is: '+f.path+'. Most families use SIL Open Font License 1.1; some use Apache or other licences. Check the exact licence file for this family.';$('licenseModal').classList.add('show')}
+function closeModal(){$('licenseModal').classList.remove('show')}
+$('search').addEventListener('input',applyFilters);$('sort').addEventListener('change',applyFilters);$('sample').addEventListener('input',()=>document.querySelectorAll('.preview').forEach(el=>el.textContent=$('sample').value||'Aa Bb Cc 123'));
+$('categories').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));applyFilters()});
+$('more').onclick=loadMore;$('retry').onclick=loadCatalog;
+loadCatalog();
+</script></body></html>
