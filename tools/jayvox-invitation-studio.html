@@ -38,6 +38,7 @@ canvas{display:block}
 .tip{color:#8fa6c0;font-size:10px;line-height:1.5;margin:9px 2px 0}
 .theme-swatches{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:27px;height:27px;padding:0;border-radius:50%;border:2px solid #ffffff55}
 .font-preview{font-size:11px;color:#91a9c4;margin-top:4px}
+.icon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:7px;max-height:230px;overflow:auto}.icon-grid button{padding:7px 2px;font-size:21px;line-height:1.2;min-height:39px}.layer-actions{display:flex;gap:4px;flex-shrink:0}.layer .trash{background:#512638;border-color:#85445a;color:#ffdbe4;padding:4px 7px;font-size:12px}.layer .select-layer{padding:4px 7px;font-size:10px}
 .layers{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow:auto}.layer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px;border-radius:8px;background:#0b1b2e;border:1px solid #29415e;font-size:11px}.layer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layer button{padding:4px 7px}
 .badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#193d5a;color:#a9eaff;font-size:10px}
 .template-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.template{padding:8px;text-align:left;min-height:54px;font-size:11px}.template strong{display:block;font-size:12px;margin-bottom:3px}
@@ -67,7 +68,8 @@ canvas{display:block}
 <button class="swatch" style="background:#681e32" onclick="setBackground('#681e32')"></button><button class="swatch" style="background:#f7e9d2" onclick="setBackground('#f7e9d2')"></button><button class="swatch" style="background:#eacbd0" onclick="setBackground('#eacbd0')"></button><button class="swatch" style="background:#102642" onclick="setBackground('#102642')"></button><button class="swatch" style="background:#dce8d8" onclick="setBackground('#dce8d8')"></button><button class="swatch" style="background:#fff" onclick="setBackground('#ffffff')"></button>
 </div><div class="field"><label for="customBg">Custom background colour</label><input id="customBg" type="color" value="#681e32" onchange="setBackground(this.value)"></div></div>
 <div class="group"><label>Card format</label><select id="format" onchange="changeFormat()"><option value="portrait">Portrait · 5 × 7</option><option value="square">Square · 1:1</option><option value="landscape">Landscape · 7 × 5</option></select></div>
-<div class="group"><label>Quick decorations</label><div class="btn-grid"><button onclick="addText('✦')">✦ Sparkle</button><button onclick="addText('❀')">❀ Flower</button><button onclick="addText('♡')">♡ Heart</button><button onclick="addText('🪷')">🪷 Lotus</button><button onclick="addText('✨')">✨ Stars</button><button onclick="addText('🕊')">🕊 Dove</button></div></div>
+<div class="group"><label>Quick decorations</label><div class="btn-grid"><button onclick="addIcon('✦')">✦ Sparkle</button><button onclick="addIcon('❀')">❀ Flower</button><button onclick="addIcon('♡')">♡ Heart</button><button onclick="addIcon('🪷')">🪷 Lotus</button><button onclick="addIcon('✨')">✨ Stars</button><button onclick="addIcon('🕊')">🕊 Dove</button></div></div>
+<div class="group"><label>🎨 Icons & stickers library</label><input id="iconSearch" placeholder="Search icons…" oninput="filterIcons(this.value)"><div class="icon-grid" id="iconGrid"></div><p class="tip">Tap any icon to add it to the card. Select, move, resize, rotate or remove it like an image.</p></div>
 </aside>
 <section class="canvas-area">
 <div class="canvas-toolbar"><button class="primary" onclick="addText()">＋ Add text</button><button onclick="document.getElementById('imageUpload').click()">🖼 Add image</button><input id="imageUpload" type="file" accept="image/*" multiple hidden onchange="uploadImages(this.files);this.value=''"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="deleteSelected()">Delete</button><button onclick="zoom(-.1)">−</button><span class="badge" id="zoomLabel">100%</span><button onclick="zoom(.1)">＋</button></div>
@@ -112,7 +114,7 @@ canvas{display:block}
 const canvas=new fabric.Canvas('card',{preserveObjectStacking:true,selection:true});let undoStack=[],redoStack=[],zoomLevel=1,bg='#681e32',restoring=false;
 const $=id=>document.getElementById(id);
 let pages=[],currentPage=0;
-function capturePage(){return {json:canvas.toJSON(),width:canvas.getWidth(),height:canvas.getHeight(),format:$('format').value||'portrait',preview:canvas.toDataURL({format:'png'})}}
+function capturePage(){return {json:canvas.toJSON(['jayvoxUser','jayvoxTemplate']),width:canvas.getWidth(),height:canvas.getHeight(),format:$('format').value||'portrait',preview:canvas.toDataURL({format:'png'})}}
 function saveCurrentPage(){if(pages[currentPage])pages[currentPage]=capturePage()}
 function saveState(){if(restoring)return;undoStack.push(JSON.stringify(canvas));if(undoStack.length>35)undoStack.shift();redoStack=[];saveCurrentPage();renderPageStrip()}
 canvas.on('object:modified',()=>{saveState();renderLayers()});canvas.on('object:added',()=>{if(!restoring)renderLayers()});canvas.on('object:removed',renderLayers);canvas.on('selection:created',syncControls);canvas.on('selection:updated',syncControls);canvas.on('selection:cleared',syncControls);
@@ -154,7 +156,12 @@ function deletePage(){
 }
 function movePage(direction){const target=currentPage+direction;if(target<0||target>=pages.length)return;saveCurrentPage();[pages[currentPage],pages[target]]=[pages[target],pages[currentPage]];currentPage=target;const p=pages[currentPage];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()})}
 function setBackground(color){bg=color;canvas.setBackgroundColor(color,canvas.renderAll.bind(canvas));$('customBg').value=color;saveState();renderPageStrip()}
-function addText(text){let value=text||'Double-click to edit';let obj=new fabric.Textbox(value,{left:300,top:canvas.height/2,width:470,fontFamily:'Playfair Display',fontSize:34,fill:contrastColor(bg),textAlign:'center',originX:'center',originY:'center',editable:true,splitByGrapheme:true});canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveState();syncControls()}
+function addText(text){let value=text||'Double-click to edit';let obj=new fabric.Textbox(value,{jayvoxUser:true,left:300,top:canvas.height/2,width:470,fontFamily:'Playfair Display',fontSize:34,fill:contrastColor(bg),textAlign:'center',originX:'center',originY:'center',editable:true,splitByGrapheme:true});canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveState();syncControls()}
+const ICONS=[
+ ['❤️','Red heart'],['💕','Love'],['💖','Sparkling heart'],['💍','Ring'],['💐','Bouquet'],['🌹','Rose'],['🌸','Cherry blossom'],['🌺','Hibiscus'],['🌼','Flower'],['🪷','Lotus'],['🌿','Leaf'],['🍃','Leaves'],['🕊️','Dove'],['🦢','Swan'],['🦋','Butterfly'],['🐦','Bird'],['✨','Sparkles'],['⭐','Star'],['🌟','Glowing star'],['✦','Diamond star'],['❀','Flower ornament'],['❦','Floral ornament'],['❧','Leaf ornament'],['♡','Outline heart'],['♕','Crown'],['👑','Royal crown'],['🎀','Ribbon'],['🎁','Gift'],['🎂','Birthday cake'],['🧁','Cupcake'],['🎈','Balloon'],['🎉','Party popper'],['🥂','Cheers'],['🍾','Celebration'],['🎊','Confetti'],['🎓','Graduation cap'],['🏆','Trophy'],['🎶','Music'],['🎵','Note'],['🌙','Moon'],['☀️','Sun'],['☁️','Cloud'],['🌈','Rainbow'],['🔥','Flame'],['🪔','Diya'],['🕯️','Candle'],['🙏','Blessings'],['🪬','Amulet'],['🧿','Evil eye'],['🪭','Fan'],['🏵️','Rosette'],['🌻','Sunflower'],['🍀','Clover'],['🌷','Tulip'],['🧸','Teddy'],['👶','Baby'],['🍼','Baby bottle'],['🏡','Home'],['📍','Location'],['📅','Calendar'],['⏰','Clock'],['✉️','Envelope'],['💌','Love letter'],['📸','Camera'],['💫','Dizzy star'],['❣️','Exclamation heart'],['➳','Arrow'],['→','Right arrow'],['༺','Ornament left'],['༻','Ornament right'],['꧁','Decorative bracket'],['꧂','Decorative bracket']
+];
+function addIcon(symbol){let obj=new fabric.Textbox(symbol,{jayvoxUser:true,left:canvas.width/2,top:canvas.height/2,originX:'center',originY:'center',fontFamily:'Arial',fontSize:54,fill:'#ffffff',textAlign:'center',width:100,editable:false});canvas.add(obj);canvas.setActiveObject(obj);canvas.requestRenderAll();saveState();syncControls()}
+function filterIcons(query=''){let q=query.toLowerCase();$('iconGrid').innerHTML=ICONS.filter(([symbol,name])=>(symbol+' '+name).toLowerCase().includes(q)).map(([symbol,name])=>`<button type="button" title="${name}" aria-label="${name}" onclick="addIcon('${symbol.replace(/'/g,"\\'")}')">${symbol}</button>`).join('')}
 function contrastColor(hex){let c=hex.replace('#','');if(c.length!==6)return '#ffffff';let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);return (r*.299+g*.587+b*.114)>155?'#263246':'#fff4dc'}
 function applyTemplate(name){let configs={
 royal:{bg:'#681e32',ink:'#f8dfad',accent:'#d6aa59',title:'Wedding Invitation',subtitle:'Together with our families',main:'Aarav  &  Ananya',detail:'REQUEST THE PLEASURE OF YOUR COMPANY\\nSaturday, 18 January 2027 · 6:30 PM\\nThe Royal Garden, Guwahati',footer:'DINNER & CELEBRATION TO FOLLOW'},
@@ -163,10 +170,27 @@ minimal:{bg:'#f5f0e7',ink:'#26364a',accent:'#b38b5b',title:'THE CELEBRATION',sub
 night:{bg:'#102642',ink:'#e7d8ff',accent:'#8bb9df',title:'An Evening to Remember',subtitle:'Under the stars, together',main:'Aarav & Ananya',detail:'YOU ARE CORDIALLY INVITED\\n18 JANUARY 2027 · 6:30 PM\\nMOONLIGHT LAWN, GUWAHATI',footer:'CELEBRATE WITH US'},
 botanical:{bg:'#dce8d8',ink:'#314b3b',accent:'#78977a',title:'A Special Invitation',subtitle:'Gathered in love and gratitude',main:'Aarav & Ananya',detail:'PLEASE CELEBRATE WITH US\\n18 January 2027 · 6:30 PM\\nThe Garden House',footer:'WITH WARM WISHES'},
 assam:{bg:'#7c2635',ink:'#fff0d2',accent:'#e7bd70',title:'শুভ বিবাহ',subtitle:'With blessings of our families',main:'Aarav  &  Ananya',detail:'আপোনালোকৰ উপস্থিতি একান্তই কাম্য\\n১৮ জানুৱাৰী ২০২৭ · সন্ধিয়া ৬:৩০ বজা\\nগুৱাহাটী, অসম',footer:'সাদৰে নিমন্ত্ৰণ জনালোঁ'}
-};let c=configs[name];if(!c)return;canvas.clear();bg=c.bg;canvas.setBackgroundColor(bg);let w=canvas.width,h=canvas.height;
-let border=new fabric.Rect({left:22,top:22,width:w-44,height:h-44,fill:'transparent',stroke:c.accent,strokeWidth:3,rx:3,ry:3,selectable:true});canvas.add(border);
-let inner=new fabric.Rect({left:34,top:34,width:w-68,height:h-68,fill:'transparent',stroke:c.accent,strokeWidth:1,rx:2,ry:2});canvas.add(inner);
-function tx(t,y,size,font,opts={}){canvas.add(new fabric.Textbox(t,{left:w/2,top:y,width:w-100,originX:'center',fontFamily:font,fontSize:size,fill:c.ink,textAlign:'center',lineHeight:1.25,...opts}))}
+};let c=configs[name];if(!c)return;
+ // Keep user-created content. Remove only the previous template's own decorations/text.
+ const keep=canvas.getObjects().filter(o=>{
+   if(o.jayvoxUser===true)return true;
+   if(o.jayvoxTemplate===true)return false;
+   // One-time compatibility migration for projects created by earlier JayVox versions:
+   // identify the old built-in frame and sample copy, but retain uploaded images and custom text.
+   if(o.type==='image')return true;
+   if(o.type==='rect')return false;
+   if(o.type==='textbox'||o.type==='text'){
+     const t=String(o.text||'').trim();
+     const known=['✦  ❀  ✦','❦','Wedding Invitation','You’re Invited','THE CELEBRATION','An Evening to Remember','A Special Invitation','শুভ বিবাহ','Together with our families','A day full of love and joy','An invitation to share a special day','Under the stars, together','Gathered in love and gratitude','With blessings of our families','Aarav  &  Ananya','Aarav & Ananya','AARAV  /  ANANYA','DINNER & CELEBRATION TO FOLLOW','WITH LOVE, OUR FAMILIES','KINDLY JOIN US','CELEBRATE WITH US','WITH WARM WISHES','সাদরে নিমন্ত্রণ জনালোঁ'];
+     return !known.includes(t)&&!t.includes('REQUEST THE PLEASURE')&&!t.includes('PLEASE JOIN')&&!t.includes('18 JANUARY')&&!t.includes('Saturday');
+   }
+   return true;
+ });
+ canvas.discardActiveObject();canvas.clear();keep.forEach(o=>canvas.add(o));
+ bg=c.bg;canvas.setBackgroundColor(bg);let w=canvas.width,h=canvas.height;
+let border=new fabric.Rect({jayvoxTemplate:true,left:22,top:22,width:w-44,height:h-44,fill:'transparent',stroke:c.accent,strokeWidth:3,rx:3,ry:3,selectable:true});canvas.add(border);
+let inner=new fabric.Rect({jayvoxTemplate:true,left:34,top:34,width:w-68,height:h-68,fill:'transparent',stroke:c.accent,strokeWidth:1,rx:2,ry:2});canvas.add(inner);
+function tx(t,y,size,font,opts={}){canvas.add(new fabric.Textbox(t,{jayvoxTemplate:true,left:w/2,top:y,width:w-100,originX:'center',fontFamily:font,fontSize:size,fill:c.ink,textAlign:'center',lineHeight:1.25,...opts}))}
 tx('✦  ❀  ✦',70,27,'Georgia',{fill:c.accent});
 tx(c.title,145,32,name==='assam'?'Noto Serif Bengali':'Cinzel',{fontWeight:'600'});
 tx(c.subtitle,218,19,'Cormorant Garamond');
@@ -197,7 +221,7 @@ function applyCategoryTemplate(category){
  textObjects.forEach((o,i)=>{if(values[i]!==undefined)o.set('text',values[i]);});
  canvas.renderAll();saveState();renderLayers();syncControls();$('category').value=category;
 }
-function uploadImages(files){[...files].forEach(file=>{if(!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=e=>fabric.Image.fromURL(e.target.result,img=>{let maxW=canvas.width*.62,maxH=canvas.height*.48,scale=Math.min(maxW/img.width,maxH/img.height,1);img.set({left:canvas.width/2,top:canvas.height/2,originX:'center',originY:'center',scaleX:scale,scaleY:scale,cornerColor:'#50d5ff',borderColor:'#50d5ff',transparentCorners:false});canvas.add(img);canvas.setActiveObject(img);canvas.renderAll();saveState();renderLayers()},{crossOrigin:'anonymous'});reader.readAsDataURL(file)})}
+function uploadImages(files){[...files].forEach(file=>{if(!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=e=>fabric.Image.fromURL(e.target.result,img=>{let maxW=canvas.width*.62,maxH=canvas.height*.48,scale=Math.min(maxW/img.width,maxH/img.height,1);img.set({jayvoxUser:true,left:canvas.width/2,top:canvas.height/2,originX:'center',originY:'center',scaleX:scale,scaleY:scale,cornerColor:'#50d5ff',borderColor:'#50d5ff',transparentCorners:false});canvas.add(img);canvas.setActiveObject(img);canvas.renderAll();saveState();renderLayers()},{crossOrigin:'anonymous'});reader.readAsDataURL(file)})}
 function selected(){return canvas.getActiveObject()}
 function syncControls(){let o=selected();$('textValue').value=o&&o.type==='textbox'?o.text:'';if(o&&o.type==='textbox'){$('font').value=o.fontFamily||'Playfair Display';$('fontSize').value=o.fontSize||32;$('fontColor').value=toHex(o.fill)||'#ffffff';$('align').value=o.textAlign||'center'}$('opacity').value=o?Math.round((o.opacity??1)*100):100;renderLayers()}
 function toHex(color){try{return new fabric.Color(color).toHex()}catch{return '#ffffff'}}
@@ -210,7 +234,9 @@ function rotate(n){let o=selected();if(o){o.rotate((o.angle||0)+n);canvas.reques
 function bringForward(){let o=selected();if(o){canvas.bringForward(o);canvas.requestRenderAll();saveState();renderLayers()}}
 function sendBack(){let o=selected();if(o){canvas.sendBackwards(o);canvas.requestRenderAll();saveState();renderLayers()}}
 function deleteSelected(){let o=selected();if(o){canvas.remove(o);canvas.discardActiveObject();canvas.requestRenderAll();saveState();renderLayers()}}
-function renderLayers(){let objects=canvas.getObjects().slice().reverse();$('layers').innerHTML=objects.length?objects.map((o,i)=>`<div class="layer"><span>${o.type==='image'?'🖼 Image': '✍️ '+(o.text||'Shape').slice(0,24)}</span><button onclick="selectLayer(${canvas.getObjects().indexOf(o)})">Select</button></div>`).join(''):'<div class="tip">Your text and images will appear here.</div>'}
+function renderLayers(){let objects=canvas.getObjects().slice().reverse();$('layers').innerHTML=objects.length?objects.map(o=>{let i=canvas.getObjects().indexOf(o);let name=o.type==='image'?'Uploaded image':(o.text||'Shape').replace(/\s+/g,' ').slice(0,22);return `<div class="layer"><span>${o.type==='image'?'🖼':'✍️'} ${escapeLayer(name)}</span><div class="layer-actions"><button class="select-layer" onclick="selectLayer(${i})">Select</button><button class="trash" title="Delete this item" aria-label="Delete ${escapeLayer(name)}" onclick="deleteLayer(${i})">🗑</button></div></div>`}).join(''):'<div class="tip">Your text, images and icons will appear here.</div>'}
+function escapeLayer(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function deleteLayer(i){let o=canvas.item(i);if(!o)return;canvas.remove(o);canvas.discardActiveObject();canvas.requestRenderAll();saveState();renderLayers();syncControls()}
 function selectLayer(i){let o=canvas.item(i);canvas.setActiveObject(o);canvas.requestRenderAll();syncControls()}
 function zoom(n){zoomLevel=Math.max(.5,Math.min(1.5,zoomLevel+n));$('zoomLabel').textContent=Math.round(zoomLevel*100)+'%';canvas.setZoom(zoomLevel);canvas.setWidth(canvas.getWidth());canvas.requestRenderAll()}
 function changeFormat(){let f=$('format').value;let dims=f==='square'?[800,800]:f==='landscape'?[840,600]:[600,840];canvas.setDimensions({width:dims[0],height:dims[1]});document.querySelector('.canvas-shell').style.aspectRatio=dims[0]+'/'+dims[1];canvas.setZoom(1);zoomLevel=1;$('zoomLabel').textContent='100%';canvas.requestRenderAll();saveState();saveCurrentPage()}
@@ -223,7 +249,7 @@ function downloadPDF(){
 }
 function saveProject(){saveCurrentPage();let data={version:2,multiPage:true,currentPage,pages};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jayvox-multipage-invitation-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(data.multiPage&&Array.isArray(data.pages)){if(!data.pages.length||data.pages.length>10)throw Error('Invalid page count');pages=data.pages;currentPage=Math.max(0,Math.min(pages.length-1,data.currentPage||0));let p=pages[currentPage];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderLayers();renderPageStrip();syncControls()})}else{pages=[{json:data.canvas,width:data.canvas.width||600,height:data.canvas.height||840,format:data.format||'portrait'}];currentPage=0;let p=pages[0];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];renderLayers();renderPageStrip()})}}catch(e){alert('Could not open this project file: '+e.message)}};r.readAsText(file)}
-applyTemplate('royal');document.querySelector('.canvas-shell').style.aspectRatio='600/840';undoStack=[];initPages();
+applyTemplate('royal');document.querySelector('.canvas-shell').style.aspectRatio='600/840';undoStack=[];initPages();filterIcons();
 </script>
 </body>
 </html>
