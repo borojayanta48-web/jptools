@@ -16,7 +16,7 @@
 header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0d1d31;border-bottom:1px solid #29415e;position:sticky;top:0;z-index:20}
 header img{width:45px;height:45px;object-fit:cover;border-radius:11px}header h1{font-size:19px;margin:0}header small{color:#91a9c4;letter-spacing:1.4px;font-size:9px}
 .wrap{max-width:1250px;margin:18px auto;padding:0 14px}.hero{border:1px solid #31577b;border-radius:18px;padding:17px 20px;background:linear-gradient(115deg,#19466a,#24254f);margin-bottom:15px}.hero b{font-size:20px}.hero p{color:#c0d1e5;font-size:13px;margin:5px 0 0}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr) 260px;gap:13px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(215px,245px) minmax(360px,1fr) minmax(220px,245px);gap:14px;align-items:start}
 .panel{background:linear-gradient(145deg,#142943,#0d1d31);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
 .panel h2{font-size:14px;margin:0 0 12px}.group{border-top:1px solid #29415e;padding-top:12px;margin-top:12px}.group:first-of-type{border:0;padding:0;margin:0}
 label{display:block;color:#b9cbe0;font-size:11px;font-weight:650;margin:0 0 5px}
@@ -30,8 +30,11 @@ button:hover{filter:brightness(1.13)}button:active{transform:scale(.98)}
 .canvas-area{background:#091728;border:1px solid #29435f;border-radius:16px;padding:13px;min-width:0}
 .canvas-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.canvas-toolbar button{font-size:11px}
 .stage{display:flex;justify-content:center;align-items:center;min-height:440px;overflow:auto;background:radial-gradient(#203b58 1px,transparent 1px);background-size:16px 16px;border-radius:12px;padding:12px}
-.canvas-shell{width:min(100%,520px);position:relative;box-shadow:0 16px 40px #0008;line-height:0}
-canvas{display:block;width:100%;height:auto}
+.canvas-shell{width:min(100%,520px);aspect-ratio:5/7;position:relative;box-shadow:0 16px 40px #0008;line-height:0;flex:0 1 520px}
+.canvas-shell .canvas-container{width:100%!important;height:100%!important;position:relative!important}
+.canvas-shell .canvas-container canvas{width:100%!important;height:100%!important;left:0;top:0}
+.canvas-shell .canvas-container canvas.lower-canvas,.canvas-shell .canvas-container canvas.upper-canvas{position:absolute!important}
+canvas{display:block}
 .tip{color:#8fa6c0;font-size:10px;line-height:1.5;margin:9px 2px 0}
 .theme-swatches{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:27px;height:27px;padding:0;border-radius:50%;border:2px solid #ffffff55}
 .font-preview{font-size:11px;color:#91a9c4;margin-top:4px}
@@ -39,8 +42,8 @@ canvas{display:block;width:100%;height:auto}
 .badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#193d5a;color:#a9eaff;font-size:10px}
 .template-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.template{padding:8px;text-align:left;min-height:54px;font-size:11px}.template strong{display:block;font-size:12px;margin-bottom:3px}
 .footer{text-align:center;color:#748ca7;font-size:10px;margin:16px}
-@media(max-width:950px){.layout{grid-template-columns:245px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .group{margin:0;border:0;padding:0}}
-@media(max-width:650px){header{padding:10px 12px}.wrap{margin:11px auto;padding:0 9px}.hero{padding:14px}.layout{display:flex;flex-direction:column}.layout>*,.right{width:100%}.right{display:block}.right .group{margin-top:12px;padding-top:12px;border-top:1px solid #29415e}.stage{min-height:320px;padding:6px}.canvas-area{padding:8px}.panel{padding:12px}.template-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.canvas-area{order:-1}.stage{min-height:0}.canvas-shell{width:min(100%,520px)}.panel{width:100%}.right{display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .group{margin:0;border:0;padding:0}}
+@media(max-width:650px){header{padding:10px 12px}.wrap{margin:11px auto;padding:0 9px}.hero{padding:14px}.layout{display:flex;flex-direction:column}.layout>*,.right{width:100%}.right{display:block}.right .group{margin-top:12px;padding-top:12px;border-top:1px solid #29415e}.stage{min-height:0;padding:8px;overflow:hidden}.canvas-area{padding:9px}.canvas-shell{width:100%;max-width:440px;aspect-ratio:5/7}.panel{padding:12px}.template-list{grid-template-columns:repeat(2,1fr)}.canvas-toolbar button{min-height:39px}.tip{font-size:11px}}
 </style>
 </head>
 <body>
@@ -123,7 +126,7 @@ tx(c.title,145,32,name==='assam'?'Noto Serif Bengali':'Cinzel',{fontWeight:'600'
 tx(c.subtitle,218,19,'Cormorant Garamond');
 tx('❦',270,35,'Georgia',{fill:c.accent});
 tx(c.main,335,name==='minimal'?35:43,name==='floral'?'Great Vibes':'Playfair Display',{fontWeight:'600'});
-tx(c.detail,465,20,name==='assam'?'Noto Serif Bengali':'Lato',{lineHeight:1.55});
+tx(c.detail.replace(/\\\\n/g,'\\n'),465,20,name==='assam'?'Noto Serif Bengali':'Lato',{lineHeight:1.55});
 tx('❦',665,35,'Georgia',{fill:c.accent});
 tx(c.footer,725,15,'Montserrat',{charSpacing:100});
 canvas.renderAll();saveState();renderLayers();$('category').value=name==='floral'?'anniversary':name==='assam'?'wedding':'wedding'}
@@ -143,14 +146,14 @@ function deleteSelected(){let o=selected();if(o){canvas.remove(o);canvas.discard
 function renderLayers(){let objects=canvas.getObjects().slice().reverse();$('layers').innerHTML=objects.length?objects.map((o,i)=>`<div class="layer"><span>${o.type==='image'?'🖼 Image': '✍️ '+(o.text||'Shape').slice(0,24)}</span><button onclick="selectLayer(${canvas.getObjects().indexOf(o)})">Select</button></div>`).join(''):'<div class="tip">Your text and images will appear here.</div>'}
 function selectLayer(i){let o=canvas.item(i);canvas.setActiveObject(o);canvas.requestRenderAll();syncControls()}
 function zoom(n){zoomLevel=Math.max(.5,Math.min(1.5,zoomLevel+n));$('zoomLabel').textContent=Math.round(zoomLevel*100)+'%';canvas.setZoom(zoomLevel);canvas.setWidth(canvas.getWidth());canvas.requestRenderAll()}
-function changeFormat(){let f=$('format').value;let dims=f==='square'?[800,800]:f==='landscape'?[840,600]:[600,840];canvas.setDimensions({width:dims[0],height:dims[1]});canvas.setZoom(1);zoomLevel=1;$('zoomLabel').textContent='100%';canvas.requestRenderAll();saveState()}
+function changeFormat(){let f=$('format').value;let dims=f==='square'?[800,800]:f==='landscape'?[840,600]:[600,840];canvas.setDimensions({width:dims[0],height:dims[1]});document.querySelector('.canvas-shell').style.aspectRatio=dims[0]+'/'+dims[1];canvas.setZoom(1);zoomLevel=1;$('zoomLabel').textContent='100%';canvas.requestRenderAll();saveState()}
 function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(canvas));let state=undoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;renderLayers()})}
 function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(canvas));let state=redoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;renderLayers()})}
 function downloadPNG(){canvas.discardActiveObject();canvas.renderAll();let a=document.createElement('a');a.download='jayvox-invitation.png';a.href=canvas.toDataURL({format:'png',multiplier:2});a.click()}
 function downloadPDF(){canvas.discardActiveObject();canvas.renderAll();let data=canvas.toDataURL({format:'png',multiplier:2});let {jsPDF}=window.jspdf;let pdf=new jsPDF({orientation:canvas.width>canvas.height?'landscape':'portrait',unit:'px',format:[canvas.width,canvas.height]});pdf.addImage(data,'PNG',0,0,canvas.width,canvas.height);pdf.save('jayvox-invitation.pdf')}
 function saveProject(){let data={version:1,canvas:canvas.toJSON(),format:$('format').value};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jayvox-invitation-project.json';a.click();URL.revokeObjectURL(a.href)}
 function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);restoring=true;canvas.loadFromJSON(data.canvas,()=>{canvas.renderAll();restoring=false;renderLayers();saveState()});$('format').value=data.format||'portrait'}catch{alert('Could not open this project file.')}};r.readAsText(file)}
-applyTemplate('royal');undoStack=[];
+applyTemplate('royal');document.querySelector('.canvas-shell').style.aspectRatio='600/840';undoStack=[];
 </script>
 </body>
 </html>
