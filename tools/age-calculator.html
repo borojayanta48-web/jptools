@@ -3,181 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Age Calculator - JPTools</title>
-
+<meta name="theme-color" content="#081426">
+<title>Age Calculator | JayVox Hub</title>
 <style>
-body {
-    margin:0;
-    font-family: Arial;
-    background:#0f172a;
-    color:white;
-    text-align:center;
+:root{
+  --bg:#07111f;--panel:#101f33;--panel2:#142740;--line:#29415e;
+  --text:#f3f7ff;--muted:#9db0c8;--blue:#36a5ff;--cyan:#5ee7f7;
+  --purple:#9b7bff;--green:#32d583;
 }
-
-header {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:10px;
-    background:#1e293b;
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--text);background:
+  radial-gradient(ellipse at 15% -10%,rgba(38,130,220,.22),transparent 38%),
+  radial-gradient(ellipse at 100% 25%,rgba(116,75,210,.13),transparent 32%),var(--bg);
 }
-
-.container {
-    padding:20px;
+header{
+  min-height:88px;display:flex;align-items:center;gap:15px;padding:16px max(20px,calc((100vw - 900px)/2));
+  background:rgba(12,25,43,.88);border-bottom:1px solid rgba(115,160,210,.18);
+  box-shadow:0 10px 35px rgba(0,0,0,.18);backdrop-filter:blur(14px)
 }
-
-input, select {
-    padding:10px;
-    margin:5px;
-    border-radius:5px;
-    border:none;
-    width:200px;
+header a{display:flex;flex:none}
+header img{width:58px;height:58px;object-fit:cover;border-radius:13px;border:1px solid #304b69}
+.header-copy{min-width:0}
+header h1{font-size:clamp(20px,4vw,27px);line-height:1.15;margin:0;font-weight:800;letter-spacing:-.5px}
+header p{margin:5px 0 0;color:#9fb4ce;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+main{width:min(100% - 28px,760px);margin:32px auto 60px}
+.intro{padding:25px 25px 23px;border:1px solid #2c4d70;border-radius:23px;
+ background:linear-gradient(125deg,rgba(25,65,105,.92),rgba(22,38,65,.94) 58%,rgba(49,42,91,.82));
+ position:relative;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.intro:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-70px;top:-95px;
+ background:radial-gradient(circle,rgba(73,190,255,.22),transparent 68%);pointer-events:none}
+.eyebrow{color:#8edcff;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.intro h2{font-size:clamp(23px,5vw,32px);margin:8px 0 7px;letter-spacing:-.8px}
+.intro p{color:#c0d0e4;line-height:1.55;margin:0;max-width:560px}
+.card{margin-top:20px;padding:24px;border:1px solid var(--line);border-radius:22px;
+ background:linear-gradient(145deg,rgba(19,37,60,.97),rgba(12,27,46,.98));
+ box-shadow:0 18px 45px rgba(0,0,0,.18)}
+.card-heading{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.heading-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;
+ background:linear-gradient(135deg,#1769ad,#5945a8);font-size:21px}
+.card-heading h3{font-size:19px;margin:0}
+.card-heading small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;color:#b8c9dc;font-size:13px;font-weight:650;margin:0 0 8px}
+input,select{
+  width:100%;height:54px;border:1px solid #36516f;border-radius:13px;padding:0 15px;
+  background:#09182a;color:#f5f8ff;font:inherit;font-size:16px;outline:none;
+  transition:border-color .18s,box-shadow .18s,background .18s
 }
-
-button {
-    padding:10px 15px;
-    margin:5px;
-    border:none;
-    border-radius:5px;
-    background:#22c55e;
-    color:white;
-    cursor:pointer;
+input::placeholder{color:#7288a3}
+input:focus,select:focus{border-color:#48b8ff;box-shadow:0 0 0 3px rgba(54,165,255,.15);background:#0b1d32}
+select{appearance:auto}
+.hint{font-size:11px;color:#8298b2;margin:7px 1px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}
+button{border:0;border-radius:13px;min-height:51px;padding:0 20px;font:700 15px inherit;cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.98)}
+.primary{color:#041626;background:linear-gradient(110deg,#42d9e9,#45a9ff);box-shadow:0 8px 22px rgba(43,163,239,.2)}
+.secondary{color:#dceaff;background:#203650;border:1px solid #3b5878}
+button:hover{filter:brightness(1.08)}
+.result{margin-top:20px;min-height:104px;padding:19px;border:1px solid #2a4563;border-radius:17px;
+ background:linear-gradient(135deg,rgba(10,25,43,.96),rgba(20,38,62,.95))}
+.empty{display:flex;align-items:center;gap:13px;color:#9eb1c8}
+.empty-icon{width:43px;height:43px;display:grid;place-items:center;background:#1b3551;border-radius:13px;font-size:20px;flex:none}
+.empty strong{display:block;color:#dce9f8;font-size:14px;margin-bottom:3px}
+.empty span{font-size:12px;line-height:1.45}
+.result-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.result-top h3{margin:0;font-size:18px}
+.pill{background:#193e5d;color:#aee7ff;padding:6px 10px;border-radius:30px;font-size:11px;font-weight:700}
+.age-main{font-size:clamp(24px,6vw,34px);font-weight:850;letter-spacing:-1px;margin:5px 0 17px;
+ background:linear-gradient(90deg,#fff,#83dfff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#122840;border:1px solid #294866;border-radius:12px;padding:12px;min-width:0}
+.stat b{display:block;font-size:19px;color:#f5f9ff;font-variant-numeric:tabular-nums}
+.stat span{display:block;color:#94abc4;font-size:11px;margin-top:4px}
+.extra{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.extra div{flex:1 1 145px;background:#172d47;border:1px solid #2c4968;border-radius:11px;padding:11px;color:#c4d5e8;font-size:12px}
+.extra b{color:#fff}
+footer{text-align:center;color:#7187a1;font-size:11px;margin:25px 0 0}
+@media(max-width:560px){
+ header{min-height:76px;padding:12px 16px}header img{width:49px;height:49px}
+ main{width:min(100% - 22px,760px);margin:19px auto 40px}
+ .intro{padding:21px 19px;border-radius:19px}.card{padding:18px 15px;border-radius:19px}
+ .form-grid{grid-template-columns:1fr;gap:12px}.field.full{grid-column:auto}
+ .actions button{flex:1}.stats{grid-template-columns:repeat(2,1fr)}
 }
-
-.result {
-    margin-top:20px;
-    background:#1e293b;
-    padding:15px;
-    border-radius:10px;
-}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
 <header>
-<a href="../index.html">
-    <img src="../images/logo.jpg" style="height:40px;">
-</a>
-<h2>🎂 Age Calculator</h2>
+  <a href="../index.html" aria-label="JayVox Hub home"><img src="../images/logo.jpg" alt="JayVox logo"></a>
+  <div class="header-copy"><h1>🎂 Age Calculator</h1><p>JayVox Hub · Time is yours</p></div>
 </header>
+<main>
+  <section class="intro">
+    <div class="eyebrow">Personal time tracker</div>
+    <h2>Every moment tells your story.</h2>
+    <p>Enter your birth date to discover your exact age, live time elapsed and how long until your next birthday.</p>
+  </section>
 
-<div class="container">
-
-<input id="dob" placeholder="DD-MM-YYYY">
-<br>
-<input id="time" placeholder="HH:MM (optional)">
-<br>
-
-<select id="era">
-<option value="CE">Common Era (CE)</option>
-<option value="BCE">Before Common Era (BCE)</option>
-</select>
-
-<br>
-<button onclick="calculateAge()">Calculate Age</button>
-
-<div class="result" id="result"></div>
-
-</div>
-
+  <section class="card">
+    <div class="card-heading">
+      <div class="heading-icon">🗓️</div>
+      <div><h3>Enter your birth details</h3><small>Your information stays in this browser.</small></div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="dob">Date of birth</label>
+        <input id="dob" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" autocomplete="bday">
+        <div class="hint">Example: 15-03-1996</div>
+      </div>
+      <div class="field">
+        <label for="time">Time of birth <span style="color:#8298b2;font-weight:400">(optional)</span></label>
+        <input id="time" type="text" inputmode="numeric" placeholder="HH:MM">
+        <div class="hint">24-hour format · Example: 08:30</div>
+      </div>
+      <div class="field full">
+        <label for="era">Calendar era</label>
+        <select id="era"><option value="CE">Common Era (CE)</option><option value="BCE">Before Common Era (BCE)</option></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="calculateAge()">✨ Calculate my age</button>
+      <button class="secondary" onclick="resetCalculator()">Reset</button>
+    </div>
+    <div class="result" id="result" aria-live="polite">
+      <div class="empty"><div class="empty-icon">⏳</div><div><strong>Your age will appear here</strong><span>Fill in your birth details and tap “Calculate my age”.</span></div></div>
+    </div>
+  </section>
+  <footer>JayVox Hub · Made to make everyday tools feel better.</footer>
+</main>
 <script>
 let interval;
-
-function calculateAge() {
-    clearInterval(interval);
-
-    const dobInput = document.getElementById("dob").value;
-    const timeInput = document.getElementById("time").value || "00:00";
-
-    if (!dobInput.includes("-")) {
-        alert("Use format DD-MM-YYYY");
-        return;
-    }
-
-    let [day, month, year] = dobInput.split("-").map(Number);
-    let [hour, minute] = timeInput.split(":").map(Number);
-
-    const era = document.getElementById("era").value;
-
-    if (era === "BCE") {
-        year = -year;
-    }
-
-    const dob = new Date(year, month-1, day, hour, minute);
-
-    interval = setInterval(() => {
-        const now = new Date();
-
-        // ✅ PROPER YEAR-MONTH-DAY CALCULATION
-        let y = now.getFullYear() - dob.getFullYear();
-        let m = now.getMonth() - dob.getMonth();
-        let d = now.getDate() - dob.getDate();
-
-        if (d < 0) {
-            m--;
-            const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-            d += prevMonth;
-        }
-
-        if (m < 0) {
-            y--;
-            m += 12;
-        }
-
-        const diff = now - dob;
-
-        const seconds = Math.floor(diff/1000);
-        const minutes = Math.floor(seconds/60);
-        const hours = Math.floor(minutes/60);
-        const days = Math.floor(hours/24);
-        const years = Math.floor(days/365);
-        const months = Math.floor(days/30);
-
-        const milliseconds = diff;
-        const nanoseconds = diff * 1000000;
-
-        const nextBirthday = new Date(now.getFullYear(), month-1, day);
-        if (nextBirthday < now) nextBirthday.setFullYear(now.getFullYear()+1);
-
-        const birthdayDiff = nextBirthday - now;
-        const birthdayDays = Math.floor(birthdayDiff / (1000*60*60*24));
-
-        const zodiac = getZodiac(day, month);
-
-        document.getElementById("result").innerHTML = `
-            <h3>🧠 Your Age</h3>
-
-            <!-- ✅ NEW LINE ADDED -->
-            <p><b>${y} Years, ${m} Months, ${d} Days</b></p>
-
-            <p>${years} Years</p>
-            <p>${months} Months</p>
-            <p>${days} Days</p>
-            <p>${hours} Hours</p>
-            <p>${minutes} Minutes</p>
-            <p>${seconds} Seconds</p>
-            <p>${milliseconds} Milliseconds</p>
-            <p>${nanoseconds} Nanoseconds</p>
-
-            <hr>
-
-            <p>🎂 Next Birthday in: ${birthdayDays} days</p>
-            <p>🪐 Zodiac: ${zodiac}</p>
-        `;
-    }, 1000);
+function calculateAge(){
+  clearInterval(interval);
+  const raw=document.getElementById("dob").value.trim();
+  const timeInput=document.getElementById("time").value.trim()||"00:00";
+  const era=document.getElementById("era").value;
+  const match=raw.match(/^(\d{1,2})-(\d{1,2})-(\d{1,4})$/);
+  const tm=timeInput.match(/^(\d{1,2}):(\d{2})$/);
+  if(!match){alert("Please enter your birth date in DD-MM-YYYY format.");return;}
+  if(!tm){alert("Please enter time in HH:MM format, or leave it blank.");return;}
+  let [day,month,year]=match.slice(1).map(Number);
+  const [hour,minute]=tm.slice(1).map(Number);
+  if(day<1||day>31||month<1||month>12||year<1||hour>23||minute>59){alert("Please enter a valid date and time.");return;}
+  if(era==="BCE"){alert("BCE age calculations are not supported by the live calendar yet. Please choose CE.");return;}
+  const dob=new Date(year,month-1,day,hour,minute,0);
+  if(dob.getFullYear()!==year||dob.getMonth()!==month-1||dob.getDate()!==day){alert("That date does not exist. Please check the day and month.");return;}
+  if(dob>Date.now()){alert("Birth date and time cannot be in the future.");return;}
+  const result=document.getElementById("result");
+  function render(){
+    const now=new Date();
+    let y=now.getFullYear()-dob.getFullYear();
+    let m=now.getMonth()-dob.getMonth();
+    let d=now.getDate()-dob.getDate();
+    if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+    if(m<0){y--;m+=12;}
+    const diff=now-dob, seconds=Math.floor(diff/1000),minutes=Math.floor(seconds/60),
+      hours=Math.floor(minutes/60),days=Math.floor(hours/24);
+    const nextBirthday=new Date(now.getFullYear(),dob.getMonth(),dob.getDate(),dob.getHours(),dob.getMinutes());
+    if(nextBirthday<=now)nextBirthday.setFullYear(now.getFullYear()+1);
+    const birthdayDays=Math.ceil((nextBirthday-now)/86400000);
+    result.innerHTML=`<div class="result-top"><h3>🎉 Your age</h3><span class="pill">LIVE UPDATE</span></div>
+      <div class="age-main">${y} years · ${m} months · ${d} days</div>
+      <div class="stats">
+        <div class="stat"><b>${days.toLocaleString("en-IN")}</b><span>Total days</span></div>
+        <div class="stat"><b>${hours.toLocaleString("en-IN")}</b><span>Total hours</span></div>
+        <div class="stat"><b>${minutes.toLocaleString("en-IN")}</b><span>Total minutes</span></div>
+        <div class="stat"><b>${seconds.toLocaleString("en-IN")}</b><span>Total seconds</span></div>
+      </div>
+      <div class="extra"><div>🎂 Next birthday<br><b>${birthdayDays} day${birthdayDays===1?"":"s"} to go</b></div><div>♈ Zodiac sign<br><b>${getZodiac(dob.getDate(),dob.getMonth()+1)}</b></div></div>`;
+  }
+  render();interval=setInterval(render,1000);
 }
-
-function getZodiac(day, month) {
-    const signs = [
-        ["Capricorn", 19], ["Aquarius", 18], ["Pisces", 20],
-        ["Aries", 19], ["Taurus", 20], ["Gemini", 20],
-        ["Cancer", 22], ["Leo", 22], ["Virgo", 22],
-        ["Libra", 22], ["Scorpio", 21], ["Sagittarius", 21], ["Capricorn", 31]
-    ];
-    return (day > signs[month-1][1]) ? signs[month][0] : signs[month-1][0];
+function resetCalculator(){
+  clearInterval(interval);document.getElementById("dob").value="";document.getElementById("time").value="";
+  document.getElementById("era").value="CE";
+  document.getElementById("result").innerHTML='<div class="empty"><div class="empty-icon">⏳</div><div><strong>Your age will appear here</strong><span>Fill in your birth details and tap “Calculate my age”.</span></div></div>';
+}
+function getZodiac(day,month){
+ const signs=["Capricorn","Aquarius","Pisces","Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius"];
+ const cutoffs=[19,18,20,19,20,20,22,22,22,22,21,21];
+ return day>cutoffs[month-1]?signs[month%12]:signs[month-1];
 }
 </script>
-
 </body>
 </html>
