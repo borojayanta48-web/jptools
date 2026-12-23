@@ -54,7 +54,7 @@ canvas{display:block}
 <div class="layout">
 <aside class="panel">
 <h2>🎨 Templates & design</h2>
-<div class="group"><label>Invitation type</label><select id="category"><option value="wedding">💍 Wedding</option><option value="birthday">🎂 Birthday</option><option value="anniversary">💑 Anniversary</option><option value="engagement">💐 Engagement</option><option value="baby">👶 Baby shower</option><option value="house">🏠 Housewarming</option><option value="graduation">🎓 Graduation</option><option value="party">🎉 Party</option><option value="festival">🪔 Festival</option><option value="custom">✨ Custom event</option></select></div>
+<div class="group"><label>Invitation type</label><select id="category" onchange="applyCategoryTemplate(this.value)"><option value="wedding">💍 Wedding</option><option value="birthday">🎂 Birthday</option><option value="anniversary">💑 Anniversary</option><option value="engagement">💐 Engagement</option><option value="baby">👶 Baby shower</option><option value="house">🏠 Housewarming</option><option value="graduation">🎓 Graduation</option><option value="party">🎉 Party</option><option value="festival">🪔 Festival</option><option value="custom">✨ Custom event</option></select></div>
 <div class="group"><label>Choose a template</label><div class="template-list">
 <button class="template" onclick="applyTemplate('royal')"><strong>👑 Royal Gold</strong>Maroon · ornate</button>
 <button class="template" onclick="applyTemplate('floral')"><strong>🌸 Floral Blush</strong>Soft · romantic</button>
@@ -112,7 +112,7 @@ canvas{display:block}
 const canvas=new fabric.Canvas('card',{preserveObjectStacking:true,selection:true});let undoStack=[],redoStack=[],zoomLevel=1,bg='#681e32',restoring=false;
 const $=id=>document.getElementById(id);
 let pages=[],currentPage=0;
-function capturePage(){return {json:canvas.toJSON(),width:canvas.getWidth(),height:canvas.getHeight(),format:$('format').value||'portrait'}}
+function capturePage(){return {json:canvas.toJSON(),width:canvas.getWidth(),height:canvas.getHeight(),format:$('format').value||'portrait',preview:canvas.toDataURL({format:'png'})}}
 function saveCurrentPage(){if(pages[currentPage])pages[currentPage]=capturePage()}
 function saveState(){if(restoring)return;undoStack.push(JSON.stringify(canvas));if(undoStack.length>35)undoStack.shift();redoStack=[];saveCurrentPage();renderPageStrip()}
 canvas.on('object:modified',()=>{saveState();renderLayers()});canvas.on('object:added',()=>{if(!restoring)renderLayers()});canvas.on('object:removed',renderLayers);canvas.on('selection:created',syncControls);canvas.on('selection:updated',syncControls);canvas.on('selection:cleared',syncControls);
@@ -135,7 +135,7 @@ function renderPageStrip(){
 }
 function switchPage(index){
  if(index<0||index>=pages.length||index===currentPage)return;
- saveCurrentPage();currentPage=index;const p=pages[index];restoring=true;
+ saveCurrentPage();currentPage=index;const p=pages[index];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;
  canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';
  canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];syncControls();renderPageStrip();document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;});
 }
@@ -150,9 +150,9 @@ function duplicatePage(){
 }
 function deletePage(){
  if(pages.length===1){alert('An invitation must have at least one page.');return}
- if(!confirm('Delete page '+(currentPage+1)+'?'))return;pages.splice(currentPage,1);currentPage=Math.max(0,currentPage-1);const p=pages[currentPage];restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()});
+ if(!confirm('Delete page '+(currentPage+1)+'?'))return;pages.splice(currentPage,1);currentPage=Math.max(0,currentPage-1);const p=pages[currentPage];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()});
 }
-function movePage(direction){const target=currentPage+direction;if(target<0||target>=pages.length)return;saveCurrentPage();[pages[currentPage],pages[target]]=[pages[target],pages[currentPage]];currentPage=target;const p=pages[currentPage];restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()})}
+function movePage(direction){const target=currentPage+direction;if(target<0||target>=pages.length)return;saveCurrentPage();[pages[currentPage],pages[target]]=[pages[target],pages[currentPage]];currentPage=target;const p=pages[currentPage];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()})}
 function setBackground(color){bg=color;canvas.setBackgroundColor(color,canvas.renderAll.bind(canvas));$('customBg').value=color;saveState();renderPageStrip()}
 function addText(text){let value=text||'Double-click to edit';let obj=new fabric.Textbox(value,{left:300,top:canvas.height/2,width:470,fontFamily:'Playfair Display',fontSize:34,fill:contrastColor(bg),textAlign:'center',originX:'center',originY:'center',editable:true,splitByGrapheme:true});canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveState();syncControls()}
 function contrastColor(hex){let c=hex.replace('#','');if(c.length!==6)return '#ffffff';let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);return (r*.299+g*.587+b*.114)>155?'#263246':'#fff4dc'}
@@ -172,10 +172,31 @@ tx(c.title,145,32,name==='assam'?'Noto Serif Bengali':'Cinzel',{fontWeight:'600'
 tx(c.subtitle,218,19,'Cormorant Garamond');
 tx('❦',270,35,'Georgia',{fill:c.accent});
 tx(c.main,335,name==='minimal'?35:43,name==='floral'?'Great Vibes':'Playfair Display',{fontWeight:'600'});
-tx(c.detail.replace(/\\\\n/g,'\\n'),465,20,name==='assam'?'Noto Serif Bengali':'Lato',{lineHeight:1.55});
+tx(c.detail.replace(/\\n/g,'\n'),465,20,name==='assam'?'Noto Serif Bengali':'Lato',{lineHeight:1.55});
 tx('❦',665,35,'Georgia',{fill:c.accent});
 tx(c.footer,725,15,'Montserrat',{charSpacing:100});
-canvas.renderAll();saveState();renderLayers();$('category').value=name==='floral'?'anniversary':name==='assam'?'wedding':'wedding'}
+canvas.renderAll();saveState();renderLayers();$('category').value=({royal:'wedding',floral:'anniversary',minimal:'custom',night:'party',botanical:'baby',assam:'festival'})[name]||'custom'}
+function applyCategoryTemplate(category){
+ const presets={
+  wedding:{template:'royal',title:'Wedding Invitation',subtitle:'Together with our families',main:'Aarav & Ananya',detail:'REQUEST THE PLEASURE OF YOUR COMPANY\nSaturday, 18 January 2027 · 6:30 PM\nThe Royal Garden, Guwahati',footer:'DINNER & CELEBRATION TO FOLLOW'},
+  birthday:{template:'floral',title:'You’re Invited!',subtitle:'Let’s celebrate another wonderful year',main:'HAPPY BIRTHDAY',detail:'JOIN US FOR A BIRTHDAY CELEBRATION\nSaturday, 18 January 2027 · 5:00 PM\nThe Celebration Hall, Guwahati',footer:'CAKE · MUSIC · FUN · MEMORIES'},
+  anniversary:{template:'floral',title:'Anniversary Celebration',subtitle:'A love story worth celebrating',main:'Aarav & Ananya',detail:'PLEASE JOIN US AS WE CELEBRATE\nOur anniversary · 18 January 2027 · 6:30 PM\nThe Garden Hall, Guwahati',footer:'WITH LOVE AND GRATITUDE'},
+  engagement:{template:'royal',title:'Engagement Invitation',subtitle:'Two hearts, one beautiful promise',main:'Aarav & Ananya',detail:'PLEASE JOIN OUR ENGAGEMENT CELEBRATION\n18 January 2027 · 6:30 PM\nThe Royal Garden, Guwahati',footer:'BLESS THE COUPLE'},
+  baby:{template:'botanical',title:'Baby Shower',subtitle:'A little one is on the way',main:'OH BABY!',detail:'JOIN US FOR A BABY SHOWER\nSaturday, 18 January 2027 · 3:00 PM\nThe Garden House, Guwahati',footer:'LOVE · LAUGHTER · LITTLE WONDERS'},
+  house:{template:'botanical',title:'Housewarming Invitation',subtitle:'A new home, a new beginning',main:'WELCOME HOME',detail:'PLEASE JOIN US FOR OUR HOUSEWARMING\n18 January 2027 · 11:00 AM\nOur new home · Guwahati, Assam',footer:'YOUR BLESSINGS MEAN THE WORLD'},
+  graduation:{template:'minimal',title:'Graduation Celebration',subtitle:'A milestone worth sharing',main:'WE DID IT!',detail:'PLEASE CELEBRATE THIS ACHIEVEMENT WITH US\n18 January 2027 · 5:00 PM\nGuwahati, Assam',footer:'THE NEXT CHAPTER STARTS NOW'},
+  party:{template:'night',title:'You’re Invited to the Party',subtitle:'Good music · Great people · Best memories',main:'LET’S CELEBRATE!',detail:'JOIN THE PARTY\nSaturday, 18 January 2027 · 7:00 PM\nThe Sky Lounge, Guwahati',footer:'DRESS UP · SHOW UP · HAVE FUN'},
+  festival:{template:'assam',title:'Festive Gathering',subtitle:'Joy, togetherness and celebration',main:'YOU’RE INVITED',detail:'COME CELEBRATE THE FESTIVAL WITH US\n18 January 2027 · 5:00 PM\nGuwahati, Assam',footer:'WARM WISHES TO YOU AND YOUR FAMILY'},
+  custom:{template:'minimal',title:'You’re Invited',subtitle:'A special occasion shared with special people',main:'LET’S CELEBRATE',detail:'PLEASE JOIN US\n[Date] · [Time]\n[Venue]',footer:'WE LOOK FORWARD TO SEEING YOU'}
+ };
+ const p=presets[category]||presets.custom;
+ applyTemplate(p.template);
+ // Replace the sample wording with content relevant to the selected event type.
+ const textObjects=canvas.getObjects().filter(o=>o.type==='textbox');
+ const values=[ '✦  ❀  ✦',p.title,p.subtitle,'❦',p.main,p.detail,'❦',p.footer ];
+ textObjects.forEach((o,i)=>{if(values[i]!==undefined)o.set('text',values[i]);});
+ canvas.renderAll();saveState();renderLayers();syncControls();$('category').value=category;
+}
 function uploadImages(files){[...files].forEach(file=>{if(!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=e=>fabric.Image.fromURL(e.target.result,img=>{let maxW=canvas.width*.62,maxH=canvas.height*.48,scale=Math.min(maxW/img.width,maxH/img.height,1);img.set({left:canvas.width/2,top:canvas.height/2,originX:'center',originY:'center',scaleX:scale,scaleY:scale,cornerColor:'#50d5ff',borderColor:'#50d5ff',transparentCorners:false});canvas.add(img);canvas.setActiveObject(img);canvas.renderAll();saveState();renderLayers()},{crossOrigin:'anonymous'});reader.readAsDataURL(file)})}
 function selected(){return canvas.getActiveObject()}
 function syncControls(){let o=selected();$('textValue').value=o&&o.type==='textbox'?o.text:'';if(o&&o.type==='textbox'){$('font').value=o.fontFamily||'Playfair Display';$('fontSize').value=o.fontSize||32;$('fontColor').value=toHex(o.fill)||'#ffffff';$('align').value=o.textAlign||'center'}$('opacity').value=o?Math.round((o.opacity??1)*100):100;renderLayers()}
@@ -201,7 +222,7 @@ function downloadPDF(){
  let index=0;function addNext(){if(index>=pages.length){pdf.save('jayvox-multipage-invitation.pdf');return}let p=pages[index];let temp=document.createElement('canvas');temp.width=p.width;temp.height=p.height;let tc=new fabric.StaticCanvas(temp,{width:p.width,height:p.height});tc.loadFromJSON(p.json,()=>{tc.renderAll();let data=tc.toDataURL({format:'png',multiplier:2});if(index>0)pdf.addPage([p.width,p.height],p.width>p.height?'landscape':'portrait');pdf.addImage(data,'PNG',0,0,p.width,p.height);tc.dispose();index++;addNext()})}addNext();
 }
 function saveProject(){saveCurrentPage();let data={version:2,multiPage:true,currentPage,pages};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jayvox-multipage-invitation-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(data.multiPage&&Array.isArray(data.pages)){if(!data.pages.length||data.pages.length>10)throw Error('Invalid page count');pages=data.pages;currentPage=Math.max(0,Math.min(pages.length-1,data.currentPage||0));let p=pages[currentPage];restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderLayers();renderPageStrip();syncControls()})}else{pages=[{json:data.canvas,width:data.canvas.width||600,height:data.canvas.height||840,format:data.format||'portrait'}];currentPage=0;let p=pages[0];restoring=true;canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];renderLayers();renderPageStrip()})}}catch(e){alert('Could not open this project file: '+e.message)}};r.readAsText(file)}
+function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(data.multiPage&&Array.isArray(data.pages)){if(!data.pages.length||data.pages.length>10)throw Error('Invalid page count');pages=data.pages;currentPage=Math.max(0,Math.min(pages.length-1,data.currentPage||0));let p=pages[currentPage];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderLayers();renderPageStrip();syncControls()})}else{pages=[{json:data.canvas,width:data.canvas.width||600,height:data.canvas.height||840,format:data.format||'portrait'}];currentPage=0;let p=pages[0];bg=p.json.background||'#ffffff';$('customBg').value=bg;restoring=true;canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];renderLayers();renderPageStrip()})}}catch(e){alert('Could not open this project file: '+e.message)}};r.readAsText(file)}
 applyTemplate('royal');document.querySelector('.canvas-shell').style.aspectRatio='600/840';undoStack=[];initPages();
 </script>
 </body>
