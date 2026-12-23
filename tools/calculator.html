@@ -1,182 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculator - JPTools</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>JayVox Scientific Calculator</title>
 <style>
-body {
-    margin:0;
-    font-family: Arial;
-    background:#0f172a;
-    color:white;
-    text-align:center;
-}
-
-header {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:10px;
-    background:#1e293b;
-}
-
-.container {
-    max-width:400px;
-    margin:auto;
-    padding:20px;
-}
-
-#display {
-    width:100%;
-    padding:15px;
-    font-size:20px;
-    margin-bottom:10px;
-    border-radius:5px;
-    border:none;
-    text-align:right;
-}
-
-.grid {
-    display:grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap:10px;
-}
-
-button {
-    padding:15px;
-    font-size:16px;
-    border:none;
-    border-radius:8px;
-    background:#1e293b;
-    color:white;
-    cursor:pointer;
-    transition:0.2s;
-}
-
-button:hover {
-    background:#22c55e;
-}
-
-.result-box {
-    margin-top:15px;
-    background:#1e293b;
-    padding:10px;
-    border-radius:8px;
-}
+:root{--bg:#071321;--panel:#102139;--panel2:#152b45;--line:#294664;--txt:#f2f7ff;--muted:#91a8c2;--cyan:#55d9f5;--blue:#399cff;--violet:#9675ff;--green:#39d99a;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#17385b 0,transparent 34%),radial-gradient(ellipse at 100% 45%,#25204c 0,transparent 30%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:13px;padding:14px max(17px,calc((100vw - 980px)/2));background:rgba(13,29,49,.9);border-bottom:1px solid #243d59;backdrop-filter:blur(14px)}
+header img{width:49px;height:49px;object-fit:cover;border-radius:12px;border:1px solid #385674}header h1{font-size:clamp(19px,4vw,25px);margin:0;letter-spacing:-.5px}header p{margin:3px 0 0;color:#91abc7;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+main{width:min(100% - 24px,960px);margin:25px auto 50px}.intro{padding:21px 23px;border:1px solid #31577b;border-radius:21px;background:linear-gradient(120deg,rgba(24,68,105,.92),rgba(32,37,79,.9));position:relative;overflow:hidden}
+.intro:after{content:"";position:absolute;width:180px;height:180px;right:-70px;top:-100px;border-radius:50%;background:#57d9ff25;filter:blur(5px)}
+.kicker{font-size:10px;letter-spacing:2px;color:#8ee8ff;font-weight:800}.intro h2{margin:7px 0 4px;font-size:clamp(22px,5vw,29px)}.intro p{margin:0;color:#c0d0e4;font-size:13px;line-height:1.5}
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:17px;margin-top:17px;align-items:start}
+.calc,.side{background:linear-gradient(145deg,#142943,#0d1d31);border:1px solid var(--line);border-radius:21px;padding:18px;box-shadow:0 18px 45px #0003}
+.screen{border:1px solid #365779;border-radius:16px;background:linear-gradient(145deg,#061426,#0c2037);padding:13px 15px;margin-bottom:14px;min-height:115px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 2px 12px #0004}
+.screen-top{display:flex;justify-content:space-between;align-items:center;color:#829ab6;font-size:11px}.screen-expression{width:100%;border:0;background:transparent;color:#b8c9dc;text-align:right;font:500 16px inherit;outline:0;padding:10px 0 3px;min-height:35px}
+#display{width:100%;border:0;background:transparent;color:#fff;text-align:right;font-size:clamp(28px,6vw,40px);font-weight:750;letter-spacing:-1px;outline:0;padding:0;min-width:0}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}.tool{flex:1;min-width:54px;min-height:37px;border-radius:10px;background:#1b3552;color:#c9e0f5;border:1px solid #355371;font-size:12px;font-weight:700;padding:7px 9px}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.key{min-height:54px;border-radius:13px;border:1px solid #263f5c;background:linear-gradient(145deg,#1a304b,#14263e);color:#edf5ff;font-size:18px;font-weight:650;box-shadow:0 4px 10px #0002;cursor:pointer;transition:transform .12s,border-color .12s,filter .12s}
+.key:active,.tool:active{transform:scale(.96)}.key:hover{border-color:#55bde9;filter:brightness(1.12)}.key.op{color:#8fe4ff;background:#143651}.key.fn{font-size:14px;color:#c8bcff;background:#28254b}.key.action{color:#ffb6c1;background:#45273c}.key.equals{background:linear-gradient(120deg,#1aa8c5,#397ce8);border:0;color:white;font-size:23px}.key.zero{grid-column:span 2}
+.mode-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 2px 0;color:#91a8c2;font-size:11px}.mode-row button{background:#1b3552;color:#bceaff;border:1px solid #385a7a;border-radius:20px;padding:7px 12px;font-weight:700}
+.side h3{margin:0;font-size:16px}.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.clear{border:0;background:#203a56;color:#a9c9e4;border-radius:9px;padding:7px 10px;font-size:11px}
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto}.history-item{width:100%;text-align:right;padding:11px;border:1px solid #2a4664;background:#0b1c30;border-radius:12px;color:#dcecff;cursor:pointer}.history-item small{display:block;color:#829bb6;margin-bottom:4px;font-size:11px}.history-item strong{font-size:16px;overflow-wrap:anywhere}.empty{padding:24px 8px;text-align:center;color:#7f96b0;font-size:12px;line-height:1.5}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px}.memory button{border:1px solid #31506e;background:#122942;color:#a9dfff;border-radius:9px;padding:9px 3px;font-size:11px;font-weight:750}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.feature{padding:11px;border-radius:11px;background:#172e49;border:1px solid #2c4968}.feature b{display:block;font-size:12px}.feature span{font-size:10px;color:#8da6c0}
+footer{text-align:center;color:#7088a4;font-size:11px;margin:23px 0}
+@media(max-width:700px){main{margin-top:15px}.workspace{grid-template-columns:1fr}.side{order:2}.calc{padding:13px}.key{min-height:51px;font-size:17px}.keys{gap:7px}.intro{padding:18px}.history-list{max-height:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-
 <body>
-
-<header>
-<a href="../index.html" style="display:flex;align-items:center;">
-<img src="../images/logo.jpg" style="height:40px;cursor:pointer;">
-</a>
-<h2>🧮 Calculator</h2>
-</header>
-
-<div class="container">
-
-<input id="display" placeholder="0">
-
-<div class="grid">
-
-<button onclick="add('7')">7</button>
-<button onclick="add('8')">8</button>
-<button onclick="add('9')">9</button>
-<button onclick="add('/')">÷</button>
-<button onclick="clearDisplay()">C</button>
-
-<button onclick="add('4')">4</button>
-<button onclick="add('5')">5</button>
-<button onclick="add('6')">6</button>
-<button onclick="add('*')">×</button>
-<button onclick="del()">⌫</button>
-
-<button onclick="add('1')">1</button>
-<button onclick="add('2')">2</button>
-<button onclick="add('3')">3</button>
-<button onclick="add('-')">−</button>
-<button onclick="add('%')">%</button>
-
-<button onclick="add('0')">0</button>
-<button onclick="add('.')">.</button>
-<button onclick="calculate()">=</button>
-<button onclick="add('+')">+</button>
-<button onclick="copyResult()">📋</button>
-
-<button onclick="add('Math.sqrt(')">√</button>
-<button onclick="add('Math.pow(')">xʸ</button>
-<button onclick="add('Math.sin(')">sin</button>
-<button onclick="add('Math.cos(')">cos</button>
-<button onclick="add('Math.tan(')">tan</button>
-
-<button onclick="add('Math.log(')">log</button>
-<button onclick="add('Math.PI')">π</button>
-<button onclick="add('Math.E')">e</button>
-<button onclick="add('(')">(</button>
-<button onclick="add(')')">)</button>
-
+<header><a href="../index.html"><img src="../images/logo.jpg" alt="JayVox logo"></a><div><h1>🧮 Scientific Calculator</h1><p>JayVox Hub · Calculate beyond basics</p></div></header>
+<main>
+<section class="intro"><div class="kicker">SMART · SCIENTIFIC · HANDY</div><h2>Your everyday calculation, upgraded.</h2><p>Fast arithmetic, scientific functions, memory, calculation history and keyboard support — all in one place.</p></section>
+<div class="workspace">
+<section class="calc">
+<div class="screen"><div class="screen-top"><span id="status">READY</span><span id="angleLabel">DEG</span></div><input id="expression" class="screen-expression" aria-label="Expression" placeholder="Your expression" autocomplete="off"><input id="display" aria-label="Result" value="0" readonly></div>
+<div class="toolbar">
+<button class="tool" onclick="memoryClear()">MC</button><button class="tool" onclick="memoryRecall()">MR</button><button class="tool" onclick="memoryAdd()">M+</button><button class="tool" onclick="memorySubtract()">M−</button><button class="tool" onclick="toggleAngle()" id="angleButton">DEG</button>
 </div>
-
-<div class="result-box" id="history"></div>
-
+<div class="keys">
+<button class="key action" onclick="clearAll()">AC</button><button class="key action" onclick="backspace()">⌫</button><button class="key op" onclick="insert('(')">(</button><button class="key op" onclick="insert(')')">)</button><button class="key op" onclick="insert('/')">÷</button>
+<button class="key fn" onclick="insert('sin(')">sin</button><button class="key fn" onclick="insert('cos(')">cos</button><button class="key fn" onclick="insert('tan(')">tan</button><button class="key fn" onclick="insert('sqrt(')">√</button><button class="key op" onclick="insert('*')">×</button>
+<button class="key fn" onclick="insert('log(')">log</button><button class="key fn" onclick="insert('ln(')">ln</button><button class="key fn" onclick="insert('abs(')">abs</button><button class="key fn" onclick="insert('^2')">x²</button><button class="key op" onclick="insert('-')">−</button>
+<button class="key" onclick="insert('7')">7</button><button class="key" onclick="insert('8')">8</button><button class="key" onclick="insert('9')">9</button><button class="key op" onclick="insert('%')">%</button><button class="key op" onclick="insert('+')">+</button>
+<button class="key" onclick="insert('4')">4</button><button class="key" onclick="insert('5')">5</button><button class="key" onclick="insert('6')">6</button><button class="key fn" onclick="insert('^')">xʸ</button><button class="key fn" onclick="insert('!')">n!</button>
+<button class="key" onclick="insert('1')">1</button><button class="key" onclick="insert('2')">2</button><button class="key" onclick="insert('3')">3</button><button class="key fn" onclick="insert('pi')">π</button><button class="key fn" onclick="insert('e')">e</button>
+<button class="key zero" onclick="insert('0')">0</button><button class="key" onclick="insert('.')">.</button><button class="key equals" onclick="calculate()">=</button>
 </div>
-
+<div class="mode-row"><span>Keyboard supported · Tap a history result to reuse it</span><button onclick="copyResult()">Copy result</button></div>
+<div class="memory"><button onclick="insert('Ans')">ANS</button><button onclick="insert('1/100')">1%</button><button onclick="insert('^3')">x³</button><button onclick="insert('10^')">10ˣ</button></div>
+</section>
+<aside class="side"><div class="side-head"><h3>🕘 Calculation history</h3><button class="clear" onclick="clearHistory()">Clear</button></div><div class="history-list" id="history"><div class="empty">Your recent calculations will appear here.</div></div>
+<div class="features"><div class="feature"><b>Scientific mode</b><span>Trig, logs, powers</span></div><div class="feature"><b>Memory</b><span>Store and recall values</span></div><div class="feature"><b>Angle mode</b><span>Degrees or radians</span></div><div class="feature"><b>Keyboard</b><span>Enter to calculate</span></div></div></aside>
+</div>
+<footer>JayVox Hub · A smarter way to calculate.</footer>
+</main>
 <script>
-
-const display = document.getElementById("display");
-const history = document.getElementById("history");
-
-function add(val){
-    display.value += val;
-    liveCalc();
-}
-
-function clearDisplay(){
-    display.value = "";
-}
-
-function del(){
-    display.value = display.value.slice(0,-1);
-}
-
-function calculate(){
-    try{
-        const result = eval(display.value);
-        history.innerHTML = display.value + " = " + result + "<br>" + history.innerHTML;
-        display.value = result;
-    }catch{
-        display.value = "Error";
-    }
-}
-
-function liveCalc(){
-    try{
-        const result = eval(display.value);
-        history.innerHTML = "≈ " + result;
-    }catch{}
-}
-
-function copyResult(){
-    navigator.clipboard.writeText(display.value);
-    alert("Copied!");
-}
-
-// keyboard support
-document.addEventListener("keydown", (e)=>{
-    if("0123456789+-*/.%()".includes(e.key)){
-        add(e.key);
-    } else if(e.key === "Enter"){
-        calculate();
-    } else if(e.key === "Backspace"){
-        del();
-    }
-});
-
+const expr=document.getElementById('expression'),out=document.getElementById('display'),historyEl=document.getElementById('history'),statusEl=document.getElementById('status');
+let angle='DEG',memory=0,lastAnswer=0,history=[];
+function insert(s){if(out.value==='Error')clearAll();expr.value+=s;preview()}
+function clearAll(){expr.value='';out.value='0';statusEl.textContent='READY'}
+function backspace(){expr.value=expr.value.slice(0,-1);preview()}
+function toggleAngle(){angle=angle==='DEG'?'RAD':'DEG';document.getElementById('angleButton').textContent=angle;document.getElementById('angleLabel').textContent=angle;preview()}
+function memoryClear(){memory=0;statusEl.textContent='MEMORY CLEARED'}
+function memoryRecall(){insert(String(memory))}
+function memoryAdd(){try{memory+=evaluate(expr.value||out.value);statusEl.textContent='SAVED TO MEMORY'}catch{statusEl.textContent='INVALID EXPRESSION'}}
+function memorySubtract(){try{memory-=evaluate(expr.value||out.value);statusEl.textContent='SUBTRACTED FROM MEMORY'}catch{statusEl.textContent='INVALID EXPRESSION'}}
+function copyResult(){navigator.clipboard?.writeText(out.value).then(()=>statusEl.textContent='RESULT COPIED').catch(()=>statusEl.textContent='COPY NOT AVAILABLE')}
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error('Factorial requires an integer from 0 to 170');let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function evaluate(source){
+ let s=source.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s+/g,'');
+ if(!s)throw Error('Enter an expression');
+ let tokens=[],i=0;
+ const num=/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i,ident=/^[a-zA-Z]+/;
+ while(i<s.length){let rest=s.slice(i),m;if((m=rest.match(num))){tokens.push({t:'n',v:Number(m[0])});i+=m[0].length}
+ else if((m=rest.match(ident))){let id=m[0].toLowerCase();if(id==='pi')tokens.push({t:'n',v:Math.PI});else if(id==='e')tokens.push({t:'n',v:Math.E});else if(id==='ans')tokens.push({t:'n',v:lastAnswer});else if(['sin','cos','tan','sqrt','log','ln','abs'].includes(id))tokens.push({t:'f',v:id});else throw Error('Unknown function: '+id);i+=m[0].length}
+ else if('+-*/%^!()'.includes(s[i])){tokens.push({t:s[i],v:s[i]});i++}else throw Error('Invalid character')}
+ let p=0;const peek=()=>tokens[p],take=()=>tokens[p++];
+ function primary(){let t=take();if(!t)throw Error('Incomplete expression');let v;
+  if(t.t==='n')v=t.v;
+  else if(t.t==='+')v=unary();else if(t.t==='-')v=-unary();
+  else if(t.t==='('){v=addExpr();if(!peek()||take().t!==')')throw Error('Missing closing parenthesis')}
+  else if(t.t==='f'){if(!peek()||peek().t!=='(')throw Error('Function needs parentheses');take();let a=addExpr();if(!peek()||take().t!==')')throw Error('Missing closing parenthesis');if(t.v==='sin')v=Math.sin(angle==='DEG'?a*Math.PI/180:a);if(t.v==='cos')v=Math.cos(angle==='DEG'?a*Math.PI/180:a);if(t.v==='tan')v=Math.tan(angle==='DEG'?a*Math.PI/180:a);if(t.v==='sqrt')v=Math.sqrt(a);if(t.v==='log')v=Math.log10(a);if(t.v==='ln')v=Math.log(a);if(t.v==='abs')v=Math.abs(a)}
+  else throw Error('Unexpected operator');
+  while(peek()&&peek().t==='!'){take();v=factorial(v)}return v}
+ function power(){let a=primary();if(peek()&&peek().t==='^'){take();a=Math.pow(a,unary())}return a}
+ function unary(){if(peek()&&(peek().t==='+'||peek().t==='-'))return primary();return power()}
+ function mul(){let a=unary();while(peek()&&['*','/','%'].includes(peek().t)){let op=take().t,b=unary();if(op==='*')a*=b;else if(op==='/')a/=b;else a%=b}return a}
+ function addExpr(){let a=mul();while(peek()&&(peek().t==='+'||peek().t==='-')){let op=take().t,b=mul();a=op==='+'?a+b:a-b}return a}
+ let result=addExpr();if(p!==tokens.length)throw Error('Check your expression');if(!Number.isFinite(result))throw Error('Result is not a finite number');return result}
+function preview(){if(!expr.value){out.value='0';return}try{let v=evaluate(expr.value);out.value=Number(v.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10});statusEl.textContent='PREVIEW'}catch{out.value='…';statusEl.textContent='ENTER EXPRESSION'}}
+function calculate(){try{let original=expr.value;let v=evaluate(original);lastAnswer=v;out.value=String(Number(v.toPrecision(12)));statusEl.textContent='CALCULATED';history.unshift({e:original,r:out.value});history=history.slice(0,30);renderHistory();expr.value=out.value}catch(err){out.value='Error';statusEl.textContent=err.message.toUpperCase()}}
+function renderHistory(){historyEl.innerHTML=history.length?history.map((x,i)=>`<button class="history-item" onclick="reuseHistory(${i})"><small>${escapeHtml(x.e)}</small><strong>= ${escapeHtml(x.r)}</strong></button>`).join(''):'<div class="empty">Your recent calculations will appear here.</div>'}
+function reuseHistory(i){expr.value=history[i].r;preview()}
+function clearHistory(){history=[];renderHistory()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.addEventListener('keydown',e=>{if(e.target===expr){if(e.key==='Enter'){e.preventDefault();calculate()}else if(e.key==='Escape')clearAll();return}if(/^[0-9.+\-*/%^()!]$/.test(e.key)){insert(e.key)}else if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate()}else if(e.key==='Backspace')backspace();else if(e.key==='Escape')clearAll()});
 </script>
-
-</body>
-</html>
+</body></html>
