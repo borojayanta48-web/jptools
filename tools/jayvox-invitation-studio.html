@@ -42,6 +42,7 @@ canvas{display:block}
 .badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#193d5a;color:#a9eaff;font-size:10px}
 .template-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.template{padding:8px;text-align:left;min-height:54px;font-size:11px}.template strong{display:block;font-size:12px;margin-bottom:3px}
 .footer{text-align:center;color:#748ca7;font-size:10px;margin:16px}
+.page-manager{border:1px solid #315170;background:linear-gradient(145deg,#10253d,#0b1b2e);border-radius:13px;padding:10px;margin:0 0 11px}.page-manager-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.page-manager-head strong{font-size:12px;display:block}.page-manager-head small{font-size:10px;color:#8fa8c2}.page-actions{display:flex;gap:6px;flex-wrap:wrap}.page-actions button{font-size:10px;padding:7px 9px}.page-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 1px 7px;scrollbar-width:thin}.page-thumb{flex:0 0 76px;border:1px solid #385776;border-radius:9px;padding:5px;background:#0a192b;color:#dcecff;text-align:center}.page-thumb.active{border:2px solid #55d9f5;background:#173b58;box-shadow:0 0 0 2px #55d9f522}.page-thumb canvas{width:100%;height:auto;border-radius:4px;display:block;background:#fff}.page-thumb span{display:block;font-size:10px;margin-top:4px}.page-nav{align-items:center}.page-hint{font-size:10px;color:#8ca5bf;margin-left:auto}
 @media(max-width:1050px){.layout{grid-template-columns:1fr}.canvas-area{order:-1}.stage{min-height:0}.canvas-shell{width:min(100%,520px)}.panel{width:100%}.right{display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .group{margin:0;border:0;padding:0}}
 @media(max-width:650px){header{padding:10px 12px}.wrap{margin:11px auto;padding:0 9px}.hero{padding:14px}.layout{display:flex;flex-direction:column}.layout>*,.right{width:100%}.right{display:block}.right .group{margin-top:12px;padding-top:12px;border-top:1px solid #29415e}.stage{min-height:0;padding:8px;overflow:hidden}.canvas-area{padding:9px}.canvas-shell{width:100%;max-width:440px;aspect-ratio:5/7}.panel{padding:12px}.template-list{grid-template-columns:repeat(2,1fr)}.canvas-toolbar button{min-height:39px}.tip{font-size:11px}}
 </style>
@@ -70,6 +71,11 @@ canvas{display:block}
 </aside>
 <section class="canvas-area">
 <div class="canvas-toolbar"><button class="primary" onclick="addText()">＋ Add text</button><button onclick="document.getElementById('imageUpload').click()">🖼 Add image</button><input id="imageUpload" type="file" accept="image/*" multiple hidden onchange="uploadImages(this.files);this.value=''"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="deleteSelected()">Delete</button><button onclick="zoom(-.1)">−</button><span class="badge" id="zoomLabel">100%</span><button onclick="zoom(.1)">＋</button></div>
+<div class="page-manager">
+  <div class="page-manager-head"><div><strong>📚 Invitation pages</strong><small id="pageCount">Page 1 of 10 · 1 page</small></div><div class="page-actions"><button class="primary" onclick="addPage()">＋ Add page</button><button onclick="duplicatePage()">⧉ Duplicate</button><button class="danger" onclick="deletePage()">Delete page</button></div></div>
+  <div class="page-strip" id="pageStrip" aria-label="Invitation pages"></div>
+  <div class="page-actions page-nav"><button onclick="movePage(-1)">← Move left</button><button onclick="movePage(1)">Move right →</button><span class="page-hint">Up to 10 pages · each page has its own design and background colour</span></div>
+</div>
 <div class="stage"><div class="canvas-shell"><canvas id="card" width="600" height="840"></canvas></div></div>
 <p class="tip">Tap an item to select it. Drag to move; use the corner handles to resize and the top handle to rotate. On phones, use touch gestures. Upload transparent PNG stickers or photos.</p>
 </section>
@@ -96,7 +102,7 @@ canvas{display:block}
 </div>
 <div class="group">
 <h2>📤 Export invitation</h2><div class="btn-grid"><button class="primary" onclick="downloadPNG()">Download PNG</button><button class="primary" onclick="downloadPDF()">Download PDF</button><button onclick="saveProject()">Save project</button><button onclick="document.getElementById('projectFile').click()">Open project</button><input type="file" id="projectFile" accept=".json,application/json" hidden onchange="openProject(this.files[0]);this.value=''"></div>
-<p class="tip">PNG and PDF export use the card dimensions. Project files let you continue editing later in this browser or another device.</p>
+<p class="tip">PNG exports the current page; PDF exports every page in order. Save project to keep all pages editable, including their individual backgrounds and images.</p>
 </div>
 </aside>
 </div>
@@ -105,9 +111,49 @@ canvas{display:block}
 <script>
 const canvas=new fabric.Canvas('card',{preserveObjectStacking:true,selection:true});let undoStack=[],redoStack=[],zoomLevel=1,bg='#681e32',restoring=false;
 const $=id=>document.getElementById(id);
-function saveState(){if(restoring)return;undoStack.push(JSON.stringify(canvas));if(undoStack.length>35)undoStack.shift();redoStack=[]}
+let pages=[],currentPage=0;
+function capturePage(){return {json:canvas.toJSON(),width:canvas.getWidth(),height:canvas.getHeight(),format:$('format').value||'portrait'}}
+function saveCurrentPage(){if(pages[currentPage])pages[currentPage]=capturePage()}
+function saveState(){if(restoring)return;undoStack.push(JSON.stringify(canvas));if(undoStack.length>35)undoStack.shift();redoStack=[];saveCurrentPage();renderPageStrip()}
 canvas.on('object:modified',()=>{saveState();renderLayers()});canvas.on('object:added',()=>{if(!restoring)renderLayers()});canvas.on('object:removed',renderLayers);canvas.on('selection:created',syncControls);canvas.on('selection:updated',syncControls);canvas.on('selection:cleared',syncControls);
-function setBackground(color){bg=color;canvas.setBackgroundColor(color,canvas.renderAll.bind(canvas));$('customBg').value=color;saveState()}
+function initPages(){pages=[capturePage()];currentPage=0;renderPageStrip()}
+function renderPageStrip(){
+ const strip=$('pageStrip');if(!strip)return;
+ $('pageCount').textContent=`Page ${currentPage+1} of 10 · ${pages.length} ${pages.length===1?'page':'pages'}`;
+ strip.innerHTML='';
+ pages.forEach((p,i)=>{
+  const b=document.createElement('button');b.className='page-thumb'+(i===currentPage?' active':'');b.type='button';b.title='Open page '+(i+1);
+  const mini=document.createElement('canvas');mini.width=60;mini.height=84;
+  const label=document.createElement('span');label.textContent='Page '+(i+1);
+  b.append(mini,label);b.onclick=()=>switchPage(i);strip.appendChild(b);
+  try{const data=p.json.backgroundImage?null:null;const temp=document.createElement('canvas');temp.width=p.width;temp.height=p.height;const ctx=temp.getContext('2d');ctx.fillStyle=(p.json.background||'#ffffff');ctx.fillRect(0,0,temp.width,temp.height);const snap=canvas.toDataURL?null:null;
+   if(i===currentPage){const live=canvas.toDataURL({format:'png'});const im=new Image();im.onload=()=>{const c=mini.getContext('2d');c.clearRect(0,0,60,84);c.drawImage(im,0,0,60,84)};im.src=live;}
+   else if(p.preview){const im=new Image();im.onload=()=>mini.getContext('2d').drawImage(im,0,0,60,84);im.src=p.preview;}
+   else {const c=mini.getContext('2d');c.fillStyle=p.json.background||'#fff';c.fillRect(0,0,60,84);c.strokeStyle='#b89a60';c.strokeRect(3,3,54,78);}
+  }catch(e){}
+ });
+}
+function switchPage(index){
+ if(index<0||index>=pages.length||index===currentPage)return;
+ saveCurrentPage();currentPage=index;const p=pages[index];restoring=true;
+ canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';
+ canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];syncControls();renderPageStrip();document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;});
+}
+function addPage(){
+ if(pages.length>=10){alert('You can create up to 10 pages in one invitation.');return}
+ saveCurrentPage();const p=pages[currentPage];const fresh={json:{version:'5.3.1',objects:[],background:p.json.background||'#ffffff'},width:p.width,height:p.height,format:p.format};
+ pages.splice(currentPage+1,0,fresh);currentPage++;restoring=true;canvas.clear();canvas.setDimensions({width:fresh.width,height:fresh.height});canvas.setBackgroundColor(fresh.json.background||'#ffffff');canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=fresh.width+'/'+fresh.height;saveCurrentPage();renderPageStrip();syncControls();
+}
+function duplicatePage(){
+ if(pages.length>=10){alert('You can create up to 10 pages in one invitation.');return}
+ saveCurrentPage();const copy=JSON.parse(JSON.stringify(pages[currentPage]));pages.splice(currentPage+1,0,copy);switchPage(currentPage+1);renderPageStrip();
+}
+function deletePage(){
+ if(pages.length===1){alert('An invitation must have at least one page.');return}
+ if(!confirm('Delete page '+(currentPage+1)+'?'))return;pages.splice(currentPage,1);currentPage=Math.max(0,currentPage-1);const p=pages[currentPage];restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()});
+}
+function movePage(direction){const target=currentPage+direction;if(target<0||target>=pages.length)return;saveCurrentPage();[pages[currentPage],pages[target]]=[pages[target],pages[currentPage]];currentPage=target;const p=pages[currentPage];restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderPageStrip();syncControls()})}
+function setBackground(color){bg=color;canvas.setBackgroundColor(color,canvas.renderAll.bind(canvas));$('customBg').value=color;saveState();renderPageStrip()}
 function addText(text){let value=text||'Double-click to edit';let obj=new fabric.Textbox(value,{left:300,top:canvas.height/2,width:470,fontFamily:'Playfair Display',fontSize:34,fill:contrastColor(bg),textAlign:'center',originX:'center',originY:'center',editable:true,splitByGrapheme:true});canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveState();syncControls()}
 function contrastColor(hex){let c=hex.replace('#','');if(c.length!==6)return '#ffffff';let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);return (r*.299+g*.587+b*.114)>155?'#263246':'#fff4dc'}
 function applyTemplate(name){let configs={
@@ -146,14 +192,17 @@ function deleteSelected(){let o=selected();if(o){canvas.remove(o);canvas.discard
 function renderLayers(){let objects=canvas.getObjects().slice().reverse();$('layers').innerHTML=objects.length?objects.map((o,i)=>`<div class="layer"><span>${o.type==='image'?'🖼 Image': '✍️ '+(o.text||'Shape').slice(0,24)}</span><button onclick="selectLayer(${canvas.getObjects().indexOf(o)})">Select</button></div>`).join(''):'<div class="tip">Your text and images will appear here.</div>'}
 function selectLayer(i){let o=canvas.item(i);canvas.setActiveObject(o);canvas.requestRenderAll();syncControls()}
 function zoom(n){zoomLevel=Math.max(.5,Math.min(1.5,zoomLevel+n));$('zoomLabel').textContent=Math.round(zoomLevel*100)+'%';canvas.setZoom(zoomLevel);canvas.setWidth(canvas.getWidth());canvas.requestRenderAll()}
-function changeFormat(){let f=$('format').value;let dims=f==='square'?[800,800]:f==='landscape'?[840,600]:[600,840];canvas.setDimensions({width:dims[0],height:dims[1]});document.querySelector('.canvas-shell').style.aspectRatio=dims[0]+'/'+dims[1];canvas.setZoom(1);zoomLevel=1;$('zoomLabel').textContent='100%';canvas.requestRenderAll();saveState()}
-function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(canvas));let state=undoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;renderLayers()})}
-function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(canvas));let state=redoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;renderLayers()})}
+function changeFormat(){let f=$('format').value;let dims=f==='square'?[800,800]:f==='landscape'?[840,600]:[600,840];canvas.setDimensions({width:dims[0],height:dims[1]});document.querySelector('.canvas-shell').style.aspectRatio=dims[0]+'/'+dims[1];canvas.setZoom(1);zoomLevel=1;$('zoomLabel').textContent='100%';canvas.requestRenderAll();saveState();saveCurrentPage()}
+function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(canvas));let state=undoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;saveCurrentPage();renderLayers();renderPageStrip()})}
+function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(canvas));let state=redoStack.pop();restoring=true;canvas.loadFromJSON(state,()=>{canvas.renderAll();restoring=false;saveCurrentPage();renderLayers();renderPageStrip()})}
 function downloadPNG(){canvas.discardActiveObject();canvas.renderAll();let a=document.createElement('a');a.download='jayvox-invitation.png';a.href=canvas.toDataURL({format:'png',multiplier:2});a.click()}
-function downloadPDF(){canvas.discardActiveObject();canvas.renderAll();let data=canvas.toDataURL({format:'png',multiplier:2});let {jsPDF}=window.jspdf;let pdf=new jsPDF({orientation:canvas.width>canvas.height?'landscape':'portrait',unit:'px',format:[canvas.width,canvas.height]});pdf.addImage(data,'PNG',0,0,canvas.width,canvas.height);pdf.save('jayvox-invitation.pdf')}
-function saveProject(){let data={version:1,canvas:canvas.toJSON(),format:$('format').value};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jayvox-invitation-project.json';a.click();URL.revokeObjectURL(a.href)}
-function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);restoring=true;canvas.loadFromJSON(data.canvas,()=>{canvas.renderAll();restoring=false;renderLayers();saveState()});$('format').value=data.format||'portrait'}catch{alert('Could not open this project file.')}};r.readAsText(file)}
-applyTemplate('royal');document.querySelector('.canvas-shell').style.aspectRatio='600/840';undoStack=[];
+function downloadPDF(){
+ saveCurrentPage();const {jsPDF}=window.jspdf;let first=pages[0];let pdf=new jsPDF({orientation:first.width>first.height?'landscape':'portrait',unit:'px',format:[first.width,first.height]});
+ let index=0;function addNext(){if(index>=pages.length){pdf.save('jayvox-multipage-invitation.pdf');return}let p=pages[index];let temp=document.createElement('canvas');temp.width=p.width;temp.height=p.height;let tc=new fabric.StaticCanvas(temp,{width:p.width,height:p.height});tc.loadFromJSON(p.json,()=>{tc.renderAll();let data=tc.toDataURL({format:'png',multiplier:2});if(index>0)pdf.addPage([p.width,p.height],p.width>p.height?'landscape':'portrait');pdf.addImage(data,'PNG',0,0,p.width,p.height);tc.dispose();index++;addNext()})}addNext();
+}
+function saveProject(){saveCurrentPage();let data={version:2,multiPage:true,currentPage,pages};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jayvox-multipage-invitation-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function openProject(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(data.multiPage&&Array.isArray(data.pages)){if(!data.pages.length||data.pages.length>10)throw Error('Invalid page count');pages=data.pages;currentPage=Math.max(0,Math.min(pages.length-1,data.currentPage||0));let p=pages[currentPage];restoring=true;canvas.setDimensions({width:p.width,height:p.height});$('format').value=p.format||'portrait';canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];document.querySelector('.canvas-shell').style.aspectRatio=p.width+'/'+p.height;renderLayers();renderPageStrip();syncControls()})}else{pages=[{json:data.canvas,width:data.canvas.width||600,height:data.canvas.height||840,format:data.format||'portrait'}];currentPage=0;let p=pages[0];restoring=true;canvas.loadFromJSON(p.json,()=>{canvas.renderAll();restoring=false;undoStack=[];redoStack=[];renderLayers();renderPageStrip()})}}catch(e){alert('Could not open this project file: '+e.message)}};r.readAsText(file)}
+applyTemplate('royal');document.querySelector('.canvas-shell').style.aspectRatio='600/840';undoStack=[];initPages();
 </script>
 </body>
 </html>
