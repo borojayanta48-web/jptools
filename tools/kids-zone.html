@@ -1,249 +1,98 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Kids Learning Zone Ultimate Deluxe</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b31"><title>JayVox Kids Learning World</title>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#fff}
-header{background:#1e293b;padding:15px;text-align:center;position:sticky;top:0}
-.container{max-width:1400px;margin:auto;padding:15px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.tab{background:#22c55e;padding:10px 14px;border-radius:10px;cursor:pointer}
-.panel{display:none;background:#1e293b;padding:15px;border-radius:15px;margin-top:15px}
-.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.card{background:#334155;padding:12px;border-radius:12px;text-align:center}
-button{background:#22c55e;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;margin:3px}
-canvas{background:#fff;border-radius:10px;touch-action:none}
-.progress{height:20px;background:#334155;border-radius:20px;overflow:hidden}
-.bar{height:20px;background:#22c55e;width:0%}
-.big{font-size:42px}
-input{padding:8px;border-radius:8px}
+:root{--bg:#0b1426;--surface:#17253d;--surface2:#21334e;--line:#344a69;--text:#f5f8ff;--muted:#b6c5d9;--green:#22c55e;--blue:#60a5fa;--yellow:#fbbf24;--pink:#f472b6;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#1c3558 0,transparent 34%),var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);line-height:1.5}
+header{background:linear-gradient(110deg,rgba(10,20,39,.96),rgba(21,39,65,.85)),url("../jayvox-hub-animated.webp") center/cover;border-bottom:1px solid #3b5271;padding:16px 18px 24px;text-align:center}
+.logo{display:inline-block}.logo img{width:76px;height:76px;object-fit:contain;border-radius:17px;background:#fff}.home{display:inline-block;background:var(--green);color:white;text-decoration:none;border-radius:12px;padding:8px 15px;font-weight:700;margin-top:7px}
+header h1{font-size:clamp(25px,5vw,42px);margin:13px 0 4px}header p{margin:0;color:#d3e1f4}
+.wrap{max-width:1180px;margin:auto;padding:18px 16px 48px}
+.topline{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}.welcome{font-size:14px;color:var(--muted)}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#1d3150;border:1px solid var(--line);border-radius:30px;padding:7px 12px;font-size:13px}
+.search{width:100%;max-width:360px;background:#101f36;border:1px solid var(--line);border-radius:12px;color:white;padding:11px 13px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}.nav button{white-space:nowrap;background:#1b2b44;color:#dce8f8;border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-weight:650}.nav button.active{background:var(--green);border-color:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:14px}.card{background:linear-gradient(145deg,var(--surface),#142239);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:13px}.card h2,.card h3{margin:0 0 10px}.muted{color:var(--muted)}.big{font-size:clamp(48px,10vw,90px);line-height:1.25}.center{text-align:center}.btn{background:var(--green);border:0;border-radius:11px;color:white;padding:10px 14px;font-weight:700;cursor:pointer;margin:3px}.btn.blue{background:#2876ca}.btn.gold{background:#b77912}.btn.pink{background:#be478b}.btn.ghost{background:#293d5b;border:1px solid #476080}.btn:disabled{opacity:.5}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.tile{background:var(--surface2);border:1px solid #405675;border-radius:15px;padding:13px;text-align:center;min-width:0}.tile .emoji{font-size:42px}.tile b{display:block}.tile button{margin-top:7px}
+.progress{height:13px;background:#30415a;border-radius:30px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .3s}
+.answer{font-size:23px;font-weight:800;text-align:center;margin:12px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:500px;margin:12px auto}.choice{background:#293e5c;border:2px solid transparent;color:white;border-radius:13px;padding:13px;font-size:17px;font-weight:700}.choice:active{border-color:var(--yellow)}
+input,select,textarea{background:#0b192e;border:1px solid #415a7a;border-radius:10px;color:white;padding:10px;font:inherit;max-width:100%}textarea{width:100%;min-height:95px}.label{display:block;color:var(--muted);font-size:13px;margin:8px 0 4px}
+.story{font-size:18px;line-height:1.8;background:#263a57;border-radius:14px;padding:17px}.story-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#art{width:100%;max-width:650px;height:auto;background:white;border-radius:14px;touch-action:none;display:block;margin:12px auto}#memoryGrid{max-width:620px;margin:auto}.memory{font-size:34px;min-height:78px}
+.badge{display:inline-block;background:#31496b;border:1px solid #536b8a;padding:7px 10px;border-radius:12px;margin:4px;font-size:13px}
+.notice{background:#102e36;border:1px solid #28665c;color:#baf7dc;padding:12px;border-radius:12px;font-size:13px}
+footer{text-align:center;color:#8195b1;font-size:12px;margin-top:22px}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr}.topline{align-items:stretch}.search{max-width:none}.card{padding:14px}.wrap{padding:14px 11px 35px}}@media(max-width:400px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:10px}.choices{gap:6px}.choice{padding:10px 6px}}
 </style>
 </head>
 <body>
-<header>
-<a href="../index.html" style="text-decoration:none;color:white">
-<img src="../images/logo.jpg" style="height:70px;border-radius:10px"><br>
-</a>
-<div style="margin-top:8px">
-<a href="../index.html" style="color:white;text-decoration:none;background:#22c55e;padding:8px 12px;border-radius:8px">🏠 Home</a>
+<header><a class="logo" href="../index.html"><img src="../images/logo.jpg" alt="JayVox logo"></a><br><a class="home" href="../index.html">🏠 Home</a><h1>🧸 Kids Learning World</h1><p>Learn • Play • Explore • Create • Grow</p></header>
+<main class="wrap">
+<div class="topline"><div><b id="hello">Hello, Little Explorer! 🌟</b><div class="welcome">Every day is a new chance to learn something wonderful.</div></div><div class="stats"><span class="pill">⭐ <b id="points">0</b> points</span><span class="pill">🎟️ <b id="stickers">0</b> stickers</span><span class="pill">🔥 <b id="streak">0</b> day streak</span></div></div>
+<input class="search" id="search" placeholder="🔎 Find an activity..." aria-label="Find an activity">
+<nav class="nav" id="nav">
+<button class="active" data-panel="home">🏡 Home</button><button data-panel="alphabet">🔤 Alphabet</button><button data-panel="animals">🐾 Animals</button><button data-panel="flags">🌍 World</button><button data-panel="math">🔢 Maths</button><button data-panel="games">🎮 Games</button><button data-panel="reading">📚 Reading</button><button data-panel="drawing">🎨 Art</button><button data-panel="rewards">🏆 Rewards</button><button data-panel="library">📖 Library</button><button data-panel="parent">👨‍👩‍👧 Parent</button>
+</nav>
+<section id="home" class="panel active">
+<div class="hero-grid">
+<div class="card"><h2>🌈 Welcome to your learning world!</h2><p class="muted">Choose an activity, collect stars and discover new things. You can learn at your own pace.</p><div class="grid"><div class="tile"><div class="emoji">🔤</div><b>Letters & sounds</b><small class="muted">A to Z</small></div><div class="tile"><div class="emoji">🐘</div><b>Animal planet</b><small class="muted">Meet creatures</small></div><div class="tile"><div class="emoji">🧠</div><b>Brain games</b><small class="muted">Think & play</small></div><div class="tile"><div class="emoji">🎨</div><b>Creative corner</b><small class="muted">Draw & colour</small></div></div></div>
+<div class="card center"><h2>🎯 Today's mission</h2><div class="big">🌟</div><p id="mission">Complete any 3 learning activities.</p><div class="progress"><div class="bar" id="missionBar"></div></div><p class="muted" id="missionCount">0 / 3 activities</p><button class="btn" onclick="go('alphabet')">Start learning</button></div>
 </div>
-<h1>🧸 Kids Learning Zone Ultimate Deluxe</h1>
-<p>Learning • Games • Flags • Animals • Reading • Drawing • Rewards</p>
-</header>
-
-<div class="container">
-<div class="tabs">
-<div class="tab" onclick="showPanel('alphabet')">🔤 Alphabet</div>
-<div class="tab" onclick="showPanel('animals')">🐶 Animals</div>
-<div class="tab" onclick="showPanel('flags')">🌍 Flags</div>
-<div class="tab" onclick="showPanel('games')">🎮 Games</div>
-<div class="tab" onclick="showPanel('reading')">📖 Reading</div>
-<div class="tab" onclick="showPanel('drawing')">🎨 Drawing</div>
-<div class="tab" onclick="showPanel('rewards')">🏆 Rewards</div>
-<div class="tab" onclick="showPanel('library')">📚 Kids Library</div>
-</div>
-
-<div id="alphabet" class="panel active">
-<h2>Voice Alphabet A-Z</h2>
-<div class="card big" id="alphaEmoji">🍎</div>
-<div class="card"><h2 id="alphaLetter">A</h2><h3 id="alphaWord">Apple</h3></div>
-<button onclick="prevLetter()">⬅ Previous</button>
-<button onclick="speakLetter()">🔊 Speak</button>
-<button onclick="nextLetter()">Next ➡</button>
-</div>
-
-<div id="animals" class="panel">
-<h2>Animal Explorer (30 Animals)</h2>
-<div id="animalGrid" class="grid"></div>
-</div>
-
-<div id="flags" class="panel">
-<h2>World Flags Explorer</h2>
-<div class="card big" id="flagEmoji">🇮🇳</div>
-<div class="card" id="flagCountry">India</div>
-<button onclick="speakCountry()">🔊 Speak Country</button>
-<button onclick="nextFlag()">Next Flag</button>
-</div>
-
-<div id="games" class="panel">
-<h2>Color Match</h2>
-<div id="colorBox" style="height:80px;border-radius:10px"></div><br>
-<button onclick="pickColor('red')">Red</button>
-<button onclick="pickColor('green')">Green</button>
-<button onclick="pickColor('blue')">Blue</button>
-<p id="colorResult"></p>
-
-<h2>Math Challenge</h2>
-<p><span id="m1"></span> + <span id="m2"></span> = ?</p>
-<input id="mathInput" type="number">
-<button onclick="checkMath()">Check</button>
-<p id="mathResult"></p>
-
-<h2>Animal Guess</h2>
-<div class="card big" id="guessAnimal">🐶</div>
-<button onclick="animalGuess('Dog')">Dog</button>
-<button onclick="animalGuess('Cat')">Cat</button>
-<button onclick="animalGuess('Lion')">Lion</button>
-<p id="animalResult"></p>
-</div>
-
-<div id="reading" class="panel">
-<h2>Reading Stories</h2>
-<div class="card">🐱 The cat sat on the mat and watched the sunset.</div><br>
-<div class="card">🐶 The dog played in the park and made new friends.</div><br>
-<div class="card">🦁 The lion rested under a tree after a long walk.</div><br>
-<div class="card">🐘 The elephant crossed the river with its family.</div><br>
-<button onclick="earnPoints(2)">I Read These Stories!</button>
-</div>
-
-<div id="drawing" class="panel">
-<h2>Drawing Board</h2>
-<canvas id="canvas" width="350" height="350"></canvas><br>
-<button onclick="clearCanvas()">Clear</button>
-</div>
-
-<div id="rewards" class="panel">
-<h2>Rewards & Progress</h2>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<p id="progressText">0%</p>
-<div id="badges">⭐ Beginner Explorer</div>
-<p>🎁 Stickers: <span id="stickers">0</span></p>
-<button onclick="resetProgress()">Reset Progress</button>
-</div>
-
-<div id="library" class="panel">
-<h2>📚 Kids Library</h2>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px">
-<button onclick="showLibraryPage(1)">📖 Story Books</button>
-<button onclick="showLibraryPage(2)">📝 Poems</button>
-<button onclick="showLibraryPage(3)">🎨 Coloring Books</button>
-</div>
-
-<div id="lib1" class="card">
-<h3>📖 Story Books</h3>
-<p>Folder: downloads/story-books/</p>
-<a href="../downloads/story-books/" target="_blank">Open Folder</a>
-</div>
-
-<div id="lib2" class="card" style="display:none">
-<h3>📝 Poems</h3>
-<p>Folder: downloads/poems/</p>
-<a href="../downloads/poems/A_little_adventure.pdf" target="_blank">📄 A Little Adventure</a>
-</div>
-
-<div id="lib3" class="card" style="display:none">
-<h3>🎨 Coloring Books</h3>
-<p>Folder: downloads/coloring-books/</p>
-</div>
+<div class="card"><h2>🚀 Pick up where you like</h2><div class="grid">
+<div class="tile"><div class="emoji">🔤</div><b>Alphabet fun</b><button class="btn" onclick="go('alphabet')">Explore</button></div>
+<div class="tile"><div class="emoji">🧮</div><b>Maths challenge</b><button class="btn" onclick="go('math')">Play</button></div>
+<div class="tile"><div class="emoji">🃏</div><b>Memory match</b><button class="btn" onclick="go('games');startMemory()">Play</button></div>
+<div class="tile"><div class="emoji">📖</div><b>Story time</b><button class="btn" onclick="go('reading')">Read</button></div></div></div>
+</section>
+<section id="alphabet" class="panel"><div class="card center"><h2>🔤 Letter of the day</h2><div class="big" id="letterEmoji">🍎</div><div class="big" id="letter">A</div><h2 id="word">Apple</h2><p class="muted" id="phonics">A says /a/ as in apple.</p><div class="row"><button class="btn ghost" onclick="moveLetter(-1)">⬅ Previous</button><button class="btn blue" onclick="speakCurrent()">🔊 Listen</button><button class="btn" onclick="moveLetter(1)">Next ➡</button></div><button class="btn gold" onclick="randomLetter()">🎲 Surprise letter</button></div><div class="card"><h3>All 26 letters</h3><div class="grid" id="alphabetGrid"></div></div></section>
+<section id="animals" class="panel"><div class="card"><h2>🐾 Animal Explorer</h2><p class="muted">Meet animals from farms, forests, oceans and skies. Tap an animal to hear its name.</p><select id="animalFilter"><option value="All">All animals</option><option>Farm</option><option>Wild</option><option>Ocean</option><option>Bird</option></select><div class="grid" id="animalGrid" style="margin-top:12px"></div></div></section>
+<section id="flags" class="panel"><div class="card center"><h2>🌍 Around the world</h2><div class="big" id="flagEmoji">🇮🇳</div><h2 id="flagName">India</h2><p id="flagFact" class="muted">India is in South Asia.</p><div class="row"><button class="btn blue" onclick="speak(flagData[flagIndex][1])">🔊 Say it</button><button class="btn" onclick="nextFlag()">Next country ➡</button></div></div><div class="card"><h3>🧠 Flag quiz</h3><div class="answer" id="flagQuestion">Which country has this flag?</div><div class="big center" id="quizFlag">🇯🇵</div><div class="choices" id="flagChoices"></div><p class="center" id="flagResult"></p><button class="btn" onclick="newFlagQuiz()">New question</button></div></section>
+<section id="math" class="panel"><div class="card center"><h2>🔢 Maths Playground</h2><label class="label" for="mathLevel">Choose level</label><select id="mathLevel"><option value="1">Easy · Numbers 1–10 · Addition</option><option value="2">Medium · Numbers 1–30 · Add & subtract</option><option value="3">Challenge · Numbers 1–12 · Multiply</option></select><div class="answer" id="mathQuestion">3 + 4 = ?</div><input id="mathAnswer" type="number" inputmode="numeric" placeholder="Your answer"><div class="row"><button class="btn" onclick="checkMath()">Check answer</button><button class="btn ghost" onclick="newMath()">Skip</button></div><p id="mathResult" class="answer"></p><p class="muted">Take your time. Mistakes help our brains learn!</p></div></section>
+<section id="games" class="panel">
+<div class="card center"><h2>🎨 Colour Detective</h2><p>Find the colour shown below.</p><div id="colourSample" style="height:95px;border-radius:16px;max-width:300px;margin:12px auto;background:red"></div><div class="choices" id="colourChoices"></div><p id="colourResult"></p></div>
+<div class="card center"><h2>🃏 Memory Match</h2><p class="muted">Find all matching pairs. Tap two cards at a time.</p><div id="memoryGrid" class="grid"></div><p id="memoryResult"></p><button class="btn" onclick="startMemory()">🔄 New game</button></div>
+<div class="card center"><h2>🔤 Spell the word</h2><div class="big" id="spellEmoji">🐱</div><p>What is this?</p><input id="spellInput" placeholder="Type the word"><button class="btn" onclick="checkSpelling()">Check spelling</button><p id="spellResult"></p><button class="btn ghost" onclick="newSpelling()">Next word</button></div>
+<div class="card center"><h2>🔷 Shape Explorer</h2><div class="big" id="shapeIcon">🔺</div><h3 id="shapeName">Triangle</h3><p id="shapeHint" class="muted">A triangle has 3 sides.</p><button class="btn" onclick="nextShape()">Next shape ➡</button></div>
+</section>
+<section id="reading" class="panel"><div class="card"><h2>📚 Story time</h2><label class="label" for="storySelect">Choose a story</label><select id="storySelect"></select><h3 id="storyTitle"></h3><div class="story" id="storyText"></div><div class="story-tools"><button class="btn blue" onclick="readStory()">🔊 Read aloud</button><button class="btn ghost" onclick="stopSpeech()">Stop</button><button class="btn" onclick="storyDone()">I finished reading ⭐</button></div></div><div class="card"><h2>💡 Word of the day</h2><div class="big center" id="dailyWord">Kindness 💛</div><p class="center" id="dailyMeaning">Being friendly, helpful and caring.</p><button class="btn" onclick="speak(dailyWord.textContent)">🔊 Listen</button></div></section>
+<section id="drawing" class="panel"><div class="card"><h2>🎨 Creative Art Studio</h2><p class="muted">Draw with your finger or mouse. Make a picture and save it.</p><div class="row"><label class="label">Colour <input id="brushColor" type="color" value="#e11d48"></label><label class="label">Brush <input id="brushSize" type="range" min="2" max="30" value="7"></label><label class="label">Background <select id="paper"><option value="#ffffff">White</option><option value="#fff7ed">Cream</option><option value="#eff6ff">Sky</option></select></label></div><canvas id="art" width="900" height="600"></canvas><div class="row"><button class="btn" onclick="saveArt()">⬇ Save drawing</button><button class="btn ghost" onclick="clearArt()">Clear canvas</button><button class="btn blue" onclick="stamp('⭐')">Add star</button><button class="btn pink" onclick="stamp('🌈')">Add rainbow</button></div></div></section>
+<section id="rewards" class="panel"><div class="card"><h2>🏆 Your achievements</h2><div class="progress"><div class="bar" id="rewardBar"></div></div><p id="rewardPercent">0% to next milestone</p><h3>Badges</h3><div id="badges"></div><h3>⭐ Star collection</h3><p>You have <b id="rewardPoints">0</b> learning points and <b id="rewardStickers">0</b> stickers.</p><p class="muted">Keep learning to unlock more badges. Your progress is saved on this device.</p></div></section>
+<section id="library" class="panel"><div class="card"><h2>📖 Kids Library</h2><p class="muted">Add your own PDFs to the folders below and link them here. These are examples of the expected folders.</p><div class="grid"><div class="tile"><div class="emoji">📚</div><b>Story books</b><p class="muted">downloads/story-books/</p><a class="btn" href="../downloads/story-books/" target="_blank">Open folder</a></div><div class="tile"><div class="emoji">📝</div><b>Poems</b><p class="muted">downloads/poems/</p><a class="btn" href="../downloads/poems/A_little_adventure.pdf" target="_blank">Open poem</a></div><div class="tile"><div class="emoji">🎨</div><b>Colouring books</b><p class="muted">downloads/coloring-books/</p></div></div><div class="notice" style="margin-top:14px">Parents: place child-friendly, age-appropriate PDF files in the matching folders. Only add books you have permission to distribute.</div></div></section>
+<section id="parent" class="panel"><div class="card"><h2>👨‍👩‍👧 Parent corner</h2><p>Set a learner name and choose a gentle learning target. Progress stays in this browser on this device.</p><label class="label" for="childName">Child's display name</label><input id="childName" placeholder="Little Explorer"><label class="label" for="dailyGoal">Daily activity goal</label><select id="dailyGoal"><option value="3">3 activities</option><option value="5">5 activities</option><option value="8">8 activities</option></select><button class="btn" onclick="saveParent()">Save settings</button><p id="parentMsg" class="muted"></p><div class="notice">Safety note: this is an offline-friendly learning page, not a child account or secure parental-control system. Avoid entering private information. Adult supervision is recommended when using links or the internet.</div></div></section>
+<footer>JayVox Kids Learning World · Keep curious, keep kind, keep learning 🌟</footer>
+</main>
 <script>
-function showLibraryPage(n){
-document.getElementById('lib1').style.display=n===1?'block':'none';
-document.getElementById('lib2').style.display=n===2?'block':'none';
-document.getElementById('lib3').style.display=n===3?'block':'none';
-}
+const $=id=>document.getElementById(id);
+const state=JSON.parse(localStorage.getItem('jayvoxKidsProgress')||'{}');
+let points=state.points||0,stickers=state.stickers||0,activities=state.activities||0,streak=state.streak||0,lastDay=state.lastDay||'',letterIndex=0,flagIndex=0,mathAnswer=0,spellIndex=0,shapeIndex=0,memCards=[],memOpen=[],memMatched=0,drawOn=false,storyIndex=0;
+const goal=()=>Number(localStorage.getItem('jayvoxKidsGoal')||3);
+function save(){localStorage.setItem('jayvoxKidsProgress',JSON.stringify({points,stickers,activities,streak,lastDay}));renderStats()}
+function reward(n=1){points+=n;activities++;stickers=Math.floor(points/10);const today=new Date().toDateString();if(lastDay!==today){const y=new Date();y.setDate(y.getDate()-1);streak=lastDay===y.toDateString()?streak+1:1;lastDay=today}save();renderMission()}
+function renderStats(){ $('points').textContent=points;$('stickers').textContent=stickers;$('streak').textContent=streak;$('rewardPoints').textContent=points;$('rewardStickers').textContent=stickers;let p=Math.min(100,points%20*5);$('rewardBar').style.width=p+'%';$('rewardPercent').textContent=(20-p/5)+' points to next milestone';let b=['🌱 Curious Beginner'];if(points>=5)b.push('🔤 Letter Learner');if(points>=10)b.push('🐾 Animal Friend');if(points>=20)b.push('🧠 Brain Builder');if(points>=30)b.push('📚 Story Explorer');if(points>=50)b.push('🏆 Super Learner');if(points>=100)b.push('🌟 Learning Legend');$('badges').innerHTML=b.map(x=>'<span class="badge">'+x+'</span>').join('')}
+function renderMission(){let n=Math.min(activities,goal());$('missionBar').style.width=n/goal()*100+'%';$('missionCount').textContent=n+' / '+goal()+' activities';$('mission').textContent=n>=goal()?'Mission complete! Fantastic work! 🎉':'Complete '+(goal()-n)+' more activity/activities today.'}
+function go(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===id));window.scrollTo({top:0,behavior:'smooth'})}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-panel]');if(b)go(b.dataset.panel)});
+$('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase();let b=[...document.querySelectorAll('.nav button')].find(x=>x.textContent.toLowerCase().includes(q));if(q&&b)go(b.dataset.panel)});
+function speak(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u)}function stopSpeech(){speechSynthesis?.cancel()}
+const alphabet=[['A','Apple','🍎','A says /a/ as in apple.'],['B','Ball','⚽','B says /b/ as in ball.'],['C','Cat','🐱','C says /k/ as in cat.'],['D','Dog','🐶','D says /d/ as in dog.'],['E','Elephant','🐘','E says /e/ as in egg.'],['F','Fish','🐟','F says /f/ as in fish.'],['G','Grapes','🍇','G says /g/ as in grapes.'],['H','House','🏠','H says /h/ as in house.'],['I','Ice cream','🍦','I says /i/ as in insect.'],['J','Juice','🧃','J says /j/ as in juice.'],['K','Kite','🪁','K says /k/ as in kite.'],['L','Lion','🦁','L says /l/ as in lion.'],['M','Monkey','🐵','M says /m/ as in monkey.'],['N','Nest','🪺','N says /n/ as in nest.'],['O','Owl','🦉','O says /o/ as in orange.'],['P','Panda','🐼','P says /p/ as in panda.'],['Q','Queen','👑','Q says /kw/ as in queen.'],['R','Rabbit','🐰','R says /r/ as in rabbit.'],['S','Sun','☀️','S says /s/ as in sun.'],['T','Tiger','🐯','T says /t/ as in tiger.'],['U','Umbrella','☂️','U says /u/ as in umbrella.'],['V','Van','🚐','V says /v/ as in van.'],['W','Whale','🐋','W says /w/ as in whale.'],['X','Xylophone','🎼','X often says /ks/ as in box.'],['Y','Yak','🐂','Y says /y/ as in yak.'],['Z','Zebra','🦓','Z says /z/ as in zebra.']];
+function drawLetter(){let a=alphabet[letterIndex];$('letter').textContent=a[0];$('word').textContent=a[1];$('letterEmoji').textContent=a[2];$('phonics').textContent=a[3];$('alphabetGrid').innerHTML=alphabet.map((x,i)=>`<button class="tile" onclick="letterIndex=${i};drawLetter();speak('${x[0]} for ${x[1]}')"><b>${x[0]}</b><span>${x[2]}</span><small>${x[1]}</small></button>`).join('')}
+function moveLetter(n){letterIndex=(letterIndex+n+26)%26;drawLetter();reward();speak(alphabet[letterIndex][0]+' for '+alphabet[letterIndex][1])}function randomLetter(){letterIndex=Math.floor(Math.random()*26);drawLetter();speakCurrent()}function speakCurrent(){let a=alphabet[letterIndex];speak(a[0]+' for '+a[1])}
+const animals=[['🐶','Dog','Farm'],['🐱','Cat','Farm'],['🐮','Cow','Farm'],['🐴','Horse','Farm'],['🐑','Sheep','Farm'],['🐐','Goat','Farm'],['🐷','Pig','Farm'],['🦁','Lion','Wild'],['🐘','Elephant','Wild'],['🐵','Monkey','Wild'],['🐼','Panda','Wild'],['🦒','Giraffe','Wild'],['🐯','Tiger','Wild'],['🦓','Zebra','Wild'],['🦊','Fox','Wild'],['🐻','Bear','Wild'],['🐬','Dolphin','Ocean'],['🐳','Whale','Ocean'],['🦈','Shark','Ocean'],['🐙','Octopus','Ocean'],['🐢','Turtle','Ocean'],['🦀','Crab','Ocean'],['🦅','Eagle','Bird'],['🦉','Owl','Bird'],['🦜','Parrot','Bird'],['🐧','Penguin','Bird'],['🦩','Flamingo','Bird'],['🦆','Duck','Bird']];
+function renderAnimals(){let f=$('animalFilter').value;$('animalGrid').innerHTML=animals.filter(a=>f==='All'||a[2]===f).map(a=>`<button class="tile" onclick="speak('${a[1]}');reward()"><span class="emoji">${a[0]}</span><b>${a[1]}</b><small class="muted">${a[2]}</small><small>🔊 Hear name</small></button>`).join('')}$('animalFilter').onchange=renderAnimals;
+const flagData=[['🇮🇳','India','India is in South Asia.'],['🇯🇵','Japan','Japan is an island country in East Asia.'],['🇫🇷','France','France is in Europe.'],['🇧🇷','Brazil','Brazil is in South America.'],['🇨🇦','Canada','Canada is in North America.'],['🇦🇺','Australia','Australia is both a country and a continent.'],['🇬🇧','United Kingdom','The United Kingdom is in Europe.'],['🇺🇸','United States','The United States is in North America.'],['🇨🇳','China','China is in East Asia.'],['🇿🇦','South Africa','South Africa is at the southern end of Africa.'],['🇳🇵','Nepal','Nepal is home to Mount Everest.'],['🇧🇩','Bangladesh','Bangladesh is in South Asia.'],['🇮🇹','Italy','Italy is in southern Europe.'],['🇪🇬','Egypt','Egypt is in northeastern Africa.'],['🇰🇷','South Korea','South Korea is in East Asia.'],['🇲🇽','Mexico','Mexico is in North America.'],['🇳🇿','New Zealand','New Zealand is in the Pacific Ocean.'],['🇸🇬','Singapore','Singapore is a city-state in Southeast Asia.']];
+function drawFlag(){let f=flagData[flagIndex];$('flagEmoji').textContent=f[0];$('flagName').textContent=f[1];$('flagFact').textContent=f[2]}function nextFlag(){flagIndex=(flagIndex+1)%flagData.length;drawFlag();reward()}function newFlagQuiz(){let q=flagData[Math.floor(Math.random()*flagData.length)];$('quizFlag').textContent=q[0];let choices=[q[1]];while(choices.length<4){let n=flagData[Math.floor(Math.random()*flagData.length)][1];if(!choices.includes(n))choices.push(n)}choices.sort(()=>Math.random()-.5);$('flagChoices').innerHTML=choices.map(c=>`<button class="choice" onclick="answerFlag('${c.replace(/'/g,"\\'")}','${q[1]}')">${c}</button>`).join('');$('flagResult').textContent=''}function answerFlag(c,a){$('flagResult').textContent=c===a?'Correct! 🌟':'Good try! The answer is '+a+'.';if(c===a)reward(2);newFlagQuiz()}
+let m1,m2,op;function newMath(){let level=+$('mathLevel').value;m1=Math.ceil(Math.random()*(level===1?10:level===2?30:12));m2=Math.ceil(Math.random()*(level===1?10:level===2?30:12));op=level===1?'+':level===2?['+','−'][Math.floor(Math.random()*2)]:'×';if(op==='−'&&m2>m1)[m1,m2]=[m2,m1];mathAnswer=op==='+'?m1+m2:op==='−'?m1-m2:m1*m2;$('mathQuestion').textContent=`${m1} ${op} ${m2} = ?`;$('mathAnswer').value='';$('mathResult').textContent=''}function checkMath(){if($('mathAnswer').value==='')return;$('mathResult').textContent=+$('mathAnswer').value===mathAnswer?'🎉 Brilliant! Correct!':'Not quite — try another one!';if(+$('mathAnswer').value===mathAnswer)reward(2);newMath()}$('mathLevel').onchange=newMath;$('mathAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')checkMath()});
+const colourList=[['Red','#ef4444'],['Blue','#3b82f6'],['Green','#22c55e'],['Yellow','#eab308'],['Purple','#a855f7'],['Orange','#f97316']];let targetColour;function newColour(){targetColour=colourList[Math.floor(Math.random()*colourList.length)];$('colourSample').style.background=targetColour[1];let choices=[targetColour[0]];while(choices.length<4){let c=colourList[Math.floor(Math.random()*colourList.length)][0];if(!choices.includes(c))choices.push(c)}choices.sort(()=>Math.random()-.5);$('colourChoices').innerHTML=choices.map(c=>`<button class="choice" onclick="pickColour('${c}')">${c}</button>`).join('');$('colourResult').textContent=''}function pickColour(c){if(c===targetColour[0]){ $('colourResult').textContent='Yes! Great colour spotting!';reward()}else $('colourResult').textContent='Try again — look carefully!';}
+const spellWords=[['🐱','cat'],['🍎','apple'],['🐶','dog'],['☀️','sun'],['🐟','fish'],['🚗','car'],['🌳','tree'],['🐸','frog'],['🏠','house'],['🦁','lion']];function newSpelling(){spellIndex=Math.floor(Math.random()*spellWords.length);$('spellEmoji').textContent=spellWords[spellIndex][0];$('spellInput').value='';$('spellResult').textContent=''}function checkSpelling(){if($('spellInput').value.trim().toLowerCase()===spellWords[spellIndex][1]){$('spellResult').textContent='Correct spelling! ⭐';reward(2)}else $('spellResult').textContent='Have another try!'} 
+const shapes=[['🔺','Triangle','3 sides'],['🟦','Square','4 equal sides'],['🟠','Circle','Round, no corners'],['▭','Rectangle','4 sides; opposite sides equal'],['⭐','Star','A star has points'],['⬡','Hexagon','6 sides'],['💎','Diamond','A four-sided shape']];function nextShape(){shapeIndex=(shapeIndex+1)%shapes.length;let s=shapes[shapeIndex];$('shapeIcon').textContent=s[0];$('shapeName').textContent=s[1];$('shapeHint').textContent=s[2];reward()}
+function startMemory(){let icons=['🍎','🐶','🚀','🌈','🐸','⚽'];memCards=[...icons,...icons].sort(()=>Math.random()-.5);memOpen=[];memMatched=0;$('memoryResult').textContent='';$('memoryGrid').innerHTML=memCards.map((v,i)=>`<button class="choice memory" id="mem${i}" onclick="flipMemory(${i})">❔</button>`).join('')}function flipMemory(i){if(memOpen.includes(i)||$('mem'+i).disabled||memOpen.length===2)return;$('mem'+i).textContent=memCards[i];memOpen.push(i);if(memOpen.length===2){let [a,b]=memOpen;if(memCards[a]===memCards[b]){$('mem'+a).disabled=true;$('mem'+b).disabled=true;memMatched++;reward();$('memoryResult').textContent=memMatched===6?'You matched every pair! 🏆':'A match!'}else setTimeout(()=>{ $('mem'+a).textContent='❔';$('mem'+b).textContent='❔';memOpen=[]},750);if(memCards[a]===memCards[b])memOpen=[]}}
+const stories=[['The Little Seed','A tiny seed rested in the soft, warm soil. Rain fell gently. The sun shone brightly. One morning, a little green shoot appeared. It grew taller and taller until it became a beautiful flower. The seed had become something wonderful because it had time, water and sunshine.'],['Milo Helps a Friend','Milo the puppy saw a little bird sitting beneath a tree. The bird had lost its way. Milo listened carefully and called for help. Soon the bird found its family. Milo wagged his tail. Helping someone made his day brighter.'],['The Moonlight Picnic','Nina and her family spread a blanket under the evening sky. They shared fruit, warm bread and stories. Above them, the moon looked like a silver smile. Nina learned that the best moments are often the ones we share.'],['The Brave Little Boat','A little paper boat floated along a stream. The water moved gently around the stones. The boat kept going, even when the stream became twisty. At last it reached a quiet pond, where it rested beside the reeds.']];
+function drawStory(){let s=stories[storyIndex];$('storyTitle').textContent=s[0];$('storyText').textContent=s[1];$('storySelect').value=storyIndex}$('storySelect').innerHTML=stories.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');$('storySelect').onchange=()=>{storyIndex=+$('storySelect').value;drawStory()};function readStory(){speak($('storyTitle').textContent+'. '+$('storyText').textContent)}function storyDone(){reward(3);$('storyText').textContent+=' 🌟 Well done! You finished this story.'}
+const dailyWords=[['Kindness 💛','Being friendly, helpful and caring.'],['Curious 🔍','Wanting to learn and discover.'],['Brave 🦁','Trying even when something feels difficult.'],['Patient 🌱','Taking time and not giving up.'],['Share 🤝','Letting others enjoy something with you.']];let dw=dailyWords[new Date().getDate()%dailyWords.length];$('dailyWord').textContent=dw[0];$('dailyMeaning').textContent=dw[1];
+const art=$('art'),ctx=art.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,art.width,art.height);function artPos(e){let r=art.getBoundingClientRect();return{x:(e.clientX-r.left)*art.width/r.width,y:(e.clientY-r.top)*art.height/r.height}}art.addEventListener('pointerdown',e=>{drawOn=true;art.setPointerCapture(e.pointerId);let p=artPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});art.addEventListener('pointermove',e=>{if(!drawOn)return;let p=artPos(e);ctx.strokeStyle=$('brushColor').value;ctx.lineWidth=+$('brushSize').value;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineTo(p.x,p.y);ctx.stroke()});art.addEventListener('pointerup',()=>drawOn=false);art.addEventListener('pointercancel',()=>drawOn=false);$('paper').onchange=()=>{ctx.save();ctx.globalCompositeOperation='destination-over';ctx.fillStyle=$('paper').value;ctx.fillRect(0,0,art.width,art.height);ctx.restore()};function clearArt(){ctx.clearRect(0,0,art.width,art.height);ctx.fillStyle=$('paper').value;ctx.fillRect(0,0,art.width,art.height)}function stamp(t){ctx.font='100px system-ui';ctx.fillText(t,art.width/2-50,art.height/2)}function saveArt(){let a=document.createElement('a');a.download='my-jayvox-art.png';a.href=art.toDataURL('image/png');a.click();reward()}
+function saveParent(){let n=$('childName').value.trim();localStorage.setItem('jayvoxKidsName',n);localStorage.setItem('jayvoxKidsGoal',$('dailyGoal').value);$('parentMsg').textContent='Settings saved on this device.';setHello();renderMission()}function setHello(){let n=localStorage.getItem('jayvoxKidsName');$('hello').textContent=n?'Hello, '+n+'! 🌟':'Hello, Little Explorer! 🌟';$('childName').value=n||'';$('dailyGoal').value=goal()}
+function resetAll(){if(!confirm('Reset all learning points and stickers on this device?'))return;points=stickers=activities=streak=0;lastDay='';save();renderMission()}
+drawLetter();renderAnimals();drawFlag();newFlagQuiz();newMath();newColour();newSpelling();drawStory();startMemory();setHello();renderStats();renderMission();
 </script>
-
-<div class="card">
-<h3>📖 Story Books</h3>
-<p>Upload your PDF story books into:</p>
-<p><b>downloads/story-books/</b></p>
-<p>Add Read / Download links here later.</p>
-</div><br>
-
-<div class="card">
-<h3>📝 Poems</h3>
-<p>Upload poem PDFs into:</p>
-<p><b>downloads/poems/</b></p>
-<p>Add Read / Download links here later.</p>
-</div><br>
-
-<div class="card">
-<h3>🎨 Coloring Books</h3>
-<p>Upload coloring book PDFs into:</p>
-<p><b>downloads/coloring-books/</b></p>
-<p>Add Read / Download links here later.</p>
-</div>
-
-</div>
-</div>
-
-
-<script>
-function showPanel(id){
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-}
-
-let points=Number(localStorage.getItem('kz_points')||0);
-let stickers=Number(localStorage.getItem('kz_stickers')||0);
-
-function saveProgress(){
-localStorage.setItem('kz_points',points);
-localStorage.setItem('kz_stickers',stickers);
-}
-function earnPoints(n=1){
-points+=n;
-if(points%5===0) stickers++;
-saveProgress();
-renderRewards();
-}
-function renderRewards(){
-let pct=Math.min(points*2,100);
-bar.style.width=pct+'%';
-progressText.textContent=pct+'% Complete';
-document.getElementById('stickers').textContent=stickers;
-let b=['⭐ Beginner Explorer'];
-if(points>=5)b.push('🔤 Alphabet Master');
-if(points>=10)b.push('🐶 Animal Expert');
-if(points>=15)b.push('🌍 Flag Explorer');
-if(points>=20)b.push('🎮 Game Champion');
-if(points>=30)b.push('📖 Reading Hero');
-if(points>=40)b.push('🏆 Super Learner');
-badges.innerHTML=b.join('<br>');
-}
-function resetProgress(){points=0;stickers=0;saveProgress();renderRewards();}
-
-const alphabet=[["A","Apple","🍎"],["B","Ball","⚽"],["C","Cat","🐱"],["D","Dog","🐶"],["E","Elephant","🐘"],["F","Fish","🐟"],["G","Grapes","🍇"],["H","House","🏠"],["I","Ice Cream","🍦"],["J","Juice","🧃"],["K","Kite","🪁"],["L","Lion","🦁"],["M","Monkey","🐵"],["N","Nest","🪺"],["O","Owl","🦉"],["P","Panda","🐼"],["Q","Queen","👑"],["R","Rabbit","🐰"],["S","Sun","☀️"],["T","Tiger","🐯"],["U","Umbrella","☂️"],["V","Van","🚐"],["W","Whale","🐋"],["X","Xylophone","🎼"],["Y","Yak","🦬"],["Z","Zebra","🦓"]];
-let ai=0;
-function drawAlpha(){alphaLetter.textContent=alphabet[ai][0];alphaWord.textContent=alphabet[ai][1];alphaEmoji.textContent=alphabet[ai][2];}
-function speakLetter(){speechSynthesis.speak(new SpeechSynthesisUtterance(alphabet[ai][0]+" for "+alphabet[ai][1]));}
-function nextLetter(){ai=(ai+1)%alphabet.length;drawAlpha();earnPoints();speakLetter();}
-function prevLetter(){ai=(ai-1+alphabet.length)%alphabet.length;drawAlpha();speakLetter();}
-
-const animals=["🐶 Dog","🐱 Cat","🦁 Lion","🐘 Elephant","🐵 Monkey","🐼 Panda","🦒 Giraffe","🐯 Tiger","🦓 Zebra","🐧 Penguin","🦉 Owl","🐸 Frog","🦊 Fox","🐨 Koala","🐻 Bear","🐮 Cow","🐴 Horse","🐰 Rabbit","🐭 Mouse","🦌 Deer","🐺 Wolf","🐗 Boar","🦔 Hedgehog","🐹 Hamster","🐷 Pig","🐑 Sheep","🐐 Goat","🐪 Camel","🦬 Bison","🐬 Dolphin"];
-animalGrid.innerHTML=animals.map(a=>`<div class="card">${a}<br><button onclick="speechSynthesis.speak(new SpeechSynthesisUtterance('${a.split(' ')[1]}'))">🔊 Speak</button></div>`).join('');
-
-const flags=[["🇮🇳","India"],["🇺🇸","United States"],["🇬🇧","United Kingdom"],["🇯🇵","Japan"],["🇨🇳","China"],["🇫🇷","France"],["🇩🇪","Germany"],["🇧🇷","Brazil"],["🇨🇦","Canada"],["🇦🇺","Australia"],["🇮🇹","Italy"],["🇷🇺","Russia"],["🇪🇸","Spain"],["🇰🇷","South Korea"],["🇿🇦","South Africa"],["🇲🇽","Mexico"],["🇸🇦","Saudi Arabia"],["🇦🇷","Argentina"],["🇪🇬","Egypt"],["🇳🇵","Nepal"],["🇧🇩","Bangladesh"],["🇵🇰","Pakistan"],["🇱🇰","Sri Lanka"],["🇹🇭","Thailand"],["🇻🇳","Vietnam"],["🇳🇿","New Zealand"],["🇸🇬","Singapore"],["🇲🇾","Malaysia"],["🇮🇩","Indonesia"],["🇹🇷","Turkey"]];
-let fi=0;
-function drawFlag(){flagEmoji.textContent=flags[fi][0];flagCountry.textContent=flags[fi][1];}
-function nextFlag(){fi=(fi+1)%flags.length;drawFlag();earnPoints();}
-function speakCountry(){speechSynthesis.speak(new SpeechSynthesisUtterance(flags[fi][1]));}
-
-const colors=['red','green','blue']; let current='red';
-function newColor(){current=colors[Math.floor(Math.random()*colors.length)];colorBox.style.background=current;}
-function pickColor(c){colorResult.textContent=(c===current)?'✅ Correct':'❌ Wrong'; if(c===current) earnPoints(); newColor();}
-
-let a,b;
-function newMath(){a=Math.floor(Math.random()*10)+1;b=Math.floor(Math.random()*10)+1;m1.textContent=a;m2.textContent=b;}
-function checkMath(){if(Number(mathInput.value)===a+b){mathResult.textContent='✅ Correct';earnPoints();} else mathResult.textContent='❌ Wrong'; mathInput.value=''; newMath();}
-
-const guesses=[["🐶","Dog"],["🐱","Cat"],["🦁","Lion"]]; let gi=0;
-function loadAnimal(){guessAnimal.textContent=guesses[gi][0];}
-function animalGuess(v){animalResult.textContent=v===guesses[gi][1]?'✅ Correct':'❌ Wrong'; if(v===guesses[gi][1]) earnPoints(); gi=(gi+1)%guesses.length; loadAnimal();}
-
-const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d'); let drawing=false;
-function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.touches?e.touches[0].clientX:e.clientX)-r.left,y:(e.touches?e.touches[0].clientY:e.clientY)-r.top};}
-function start(e){drawing=true;paint(e);} function stop(){drawing=false;ctx.beginPath();}
-function paint(e){if(!drawing)return;let p=pos(e);ctx.lineWidth=4;ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);}
-canvas.addEventListener('mousedown',start);canvas.addEventListener('mousemove',paint);canvas.addEventListener('mouseup',stop);
-canvas.addEventListener('touchstart',start);canvas.addEventListener('touchmove',paint);canvas.addEventListener('touchend',stop);
-function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height);}
-
-drawAlpha();drawFlag();newColor();newMath();loadAnimal();renderRewards();
-</script>
-</body>
-</html>
+</body></html>
