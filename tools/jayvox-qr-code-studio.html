@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071326">
+<title>JayVox QR Code Studio</title>
+<style>
+:root{--bg:#071326;--panel:#10213b;--panel2:#0a1a30;--line:#2a4567;--text:#eff5ff;--muted:#9db1cc;--blue:#54a5ff;--cyan:#4edbd4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#17365d 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:17px max(17px,calc((100% - 1120px)/2));background:linear-gradient(90deg,rgba(3,12,27,.95),rgba(4,18,38,.78)),url("../jayvox-hub-animated.webp") center/cover;border-bottom:1px solid #34506e}
+.brand{display:flex;align-items:center;gap:14px;color:white;text-decoration:none}.brand img{width:56px;height:56px;object-fit:contain;border-radius:13px;background:#fff}.brand b{display:block;font-size:clamp(21px,4vw,29px)}.brand small{color:#b7cce8}
+.wrap{max-width:1120px;margin:auto;padding:24px 16px 50px}.intro h1{font-size:clamp(26px,5vw,38px);margin:0 0 5px}.intro p{color:var(--muted);margin:0;max-width:760px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:18px;margin-top:22px}.panel{background:linear-gradient(145deg,rgba(20,39,67,.98),rgba(12,27,49,.98));border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 14px 35px #0003}.panel h2{font-size:18px;margin:0 0 15px}
+label{display:block;color:#c5d6eb;font-size:13px;margin:12px 0 6px}textarea,input,select{width:100%;background:#08182d;border:1px solid #355273;border-radius:10px;color:#fff;padding:11px 12px;font:inherit;outline:none}textarea{min-height:120px;resize:vertical}input[type=color]{padding:4px;height:43px}input[type=range]{padding:0;accent-color:var(--blue)}input[type=file]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hint{color:var(--muted);font-size:12px;margin-top:5px}.check{display:flex;align-items:center;gap:8px;margin:12px 0;color:#c5d6eb}.check input{width:17px;height:17px;accent-color:var(--blue)}
+.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(110deg,#2687df,#26b9c8);color:#fff;font-weight:750;cursor:pointer}.btn.alt{background:#1b304c;border:1px solid #3a5678}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.preview{min-height:340px;display:flex;align-items:center;justify-content:center;background:#f6f8fb;border-radius:15px;padding:20px;overflow:hidden}.preview #qr{max-width:100%;display:flex;justify-content:center}.preview canvas,.preview svg{max-width:100%;height:auto!important}.placeholder{color:#687b91;text-align:center}.placeholder span{font-size:48px;display:block}
+.preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.status{margin-top:13px;color:var(--muted);font-size:13px;min-height:20px}.status.err{color:#ff9292}.status.ok{color:#65d6a4}.templates{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.swatch{width:32px;height:32px;border:2px solid #8295ad;border-radius:9px;cursor:pointer}.foot{text-align:center;color:#7890ad;font-size:12px;margin-top:22px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.preview{min-height:290px}.panel{padding:15px}}@media(max-width:440px){.grid2,.grid3{grid-template-columns:1fr}.brand img{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="JayVox home"><img src="../images/logo.jpg" alt="JayVox logo"><span><b>JayVox QR Code Studio</b><small>Sharp, customizable QR codes for every purpose</small></span></a></header>
+<main class="wrap">
+<section class="intro"><h1>Create high-quality QR codes</h1><p>Make crisp QR codes for websites, messages, Wi-Fi, contact details, locations and more. Customize the design and export high-resolution PNG or scalable SVG.</p></section>
+<div class="layout">
+<section class="panel">
+<h2>1. QR code content</h2>
+<label for="type">Content type</label><select id="type">
+<option value="text">Text / URL</option><option value="wifi">Wi-Fi network</option><option value="email">Email</option><option value="phone">Phone number</option><option value="sms">SMS message</option><option value="vcard">Contact card (vCard)</option><option value="location">Location (coordinates)</option>
+</select>
+<div id="dynamic"><label for="content">Website URL or text</label><textarea id="content" placeholder="https://jayvox.in" spellcheck="false"></textarea></div>
+<h2 style="margin-top:22px">2. Design settings</h2>
+<div class="grid2">
+<div><label for="dots">QR pattern</label><select id="dots"><option value="square">Square</option><option value="dots">Dots</option><option value="rounded">Rounded</option><option value="extra-rounded">Extra rounded</option><option value="classy">Classy</option><option value="classy-rounded">Classy rounded</option></select></div>
+<div><label for="eyes">Corner style</label><select id="eyes"><option value="square">Square</option><option value="dot">Dot</option><option value="extra-rounded">Rounded</option></select></div>
+<div><label for="dark">Foreground</label><input id="dark" type="color" value="#10213b"></div>
+<div><label for="light">Background</label><input id="light" type="color" value="#ffffff"></div>
+</div>
+<div class="templates"><button class="swatch" style="background:linear-gradient(135deg,#111827 50%,#fff 50%)" data-fg="#111827" data-bg="#ffffff" title="Classic"></button><button class="swatch" style="background:linear-gradient(135deg,#164e63 50%,#ecfeff 50%)" data-fg="#164e63" data-bg="#ecfeff" title="Ocean"></button><button class="swatch" style="background:linear-gradient(135deg,#4c1d95 50%,#faf5ff 50%)" data-fg="#4c1d95" data-bg="#faf5ff" title="Purple"></button><button class="swatch" style="background:linear-gradient(135deg,#14532d 50%,#f0fdf4 50%)" data-fg="#14532d" data-bg="#f0fdf4" title="Forest"></button><button class="swatch" style="background:linear-gradient(135deg,#9f1239 50%,#fff1f2 50%)" data-fg="#9f1239" data-bg="#fff1f2" title="Rose"></button></div>
+<div class="grid2">
+<div><label for="size">Export size</label><select id="size"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option><option value="3000">3000 × 3000</option></select></div>
+<div><label for="margin">Quiet zone / margin</label><select id="margin"><option value="2">Small</option><option value="4" selected>Standard</option><option value="6">Large</option><option value="8">Extra large</option></select></div>
+</div>
+<label for="ec">Error correction</label><select id="ec"><option value="H" selected>High (30%) — recommended, supports logo</option><option value="Q">Quartile (25%)</option><option value="M">Medium (15%)</option><option value="L">Low (7%)</option></select>
+<label class="check"><input type="checkbox" id="transparent"> Transparent background (PNG)</label>
+<label class="check"><input type="checkbox" id="logoOn"> Add a small logo in the centre</label>
+<label for="logoFile">Centre logo image</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="hint">Use a small, simple logo. Keep error correction on High and test the QR code after adding a logo.</div>
+<div class="actions"><button class="btn" id="generate">Generate QR code</button><button class="btn alt" id="reset">Reset design</button></div>
+<div class="status" id="status" aria-live="polite">Enter content and generate your QR code.</div>
+</section>
+<section class="panel">
+<h2>3. Preview & export</h2>
+<div class="preview"><div id="qr"><div class="placeholder"><span>▦</span>Your QR code will appear here</div></div></div>
+<div class="preview-actions"><button class="btn" id="png" disabled>Download PNG</button><button class="btn alt" id="svg" disabled>Download SVG</button></div>
+<p class="hint">PNG is exported at your selected pixel size. SVG is vector-based and can be resized without losing sharpness.</p>
+<p class="hint"><b>Important:</b> QR codes are not encrypted. Anyone who scans one can read its contents. Always test the downloaded code with a phone camera before printing or sharing.</p>
+</section>
+</div>
+<div class="foot">JayVox · QR Code Studio</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let qr=null,logoData=null;
+const dynamic=$('dynamic'),status=$('status');
+const fields={
+text:`<label for="content">Website URL or text</label><textarea id="content" placeholder="https://jayvox.in" spellcheck="false"></textarea>`,
+wifi:`<div class="grid2"><div><label for="ssid">Wi-Fi name (SSID)</label><input id="ssid" placeholder="My Wi-Fi"></div><div><label for="password">Password</label><input id="password" type="text" placeholder="Wi-Fi password"></div></div><label for="security">Security</label><select id="security"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select><label class="check"><input id="hidden" type="checkbox"> Hidden network</label>`,
+email:`<label for="to">Email address</label><input id="to" type="email" placeholder="hello@example.com"><label for="subject">Subject</label><input id="subject" placeholder="Hello"><label for="body">Message</label><textarea id="body" placeholder="Write your message"></textarea>`,
+phone:`<label for="number">Phone number</label><input id="number" type="tel" placeholder="+91 98765 43210">`,
+sms:`<label for="number">Phone number</label><input id="number" type="tel" placeholder="+91 98765 43210"><label for="body">Message</label><textarea id="body" placeholder="Your message"></textarea>`,
+vcard:`<div class="grid2"><div><label for="first">First name</label><input id="first"></div><div><label for="last">Last name</label><input id="last"></div></div><label for="phone">Phone</label><input id="phone" type="tel"><label for="vemail">Email</label><input id="vemail" type="email"><label for="site">Website</label><input id="site" placeholder="https://"><label for="org">Organization</label><input id="org">`,
+location:`<div class="grid2"><div><label for="lat">Latitude</label><input id="lat" type="number" step="any" placeholder="26.65"></div><div><label for="lon">Longitude</label><input id="lon" type="number" step="any" placeholder="91.95"></div></div><div class="hint">Enter coordinates to create a map link.</div>`
+};
+function val(id){return $(id)?.value.trim()||''}
+function getData(){switch($('type').value){
+case'text':return val('content');
+case'wifi':{let s=val('ssid'),p=val('password'),t=$('security').value;return `WIFI:T:${t};S:${s};P:${t==='nopass'?'':p};H:${$('hidden').checked?'true':'false'};;`.replace(/([\\;,:"])/g,'\\$1')}
+case'email':return `mailto:${val('to')}?subject=${encodeURIComponent(val('subject'))}&body=${encodeURIComponent(val('body'))}`;
+case'phone':return `tel:${val('number')}`;
+case'sms':return `SMSTO:${val('number')}:${val('body')}`;
+case'vcard':return `BEGIN:VCARD\nVERSION:3.0\nN:${val('last')};${val('first')}\nFN:${val('first')} ${val('last')}\nORG:${val('org')}\nTEL:${val('phone')}\nEMAIL:${val('vemail')}\nURL:${val('site')}\nEND:VCARD`;
+case'location':return `https://www.google.com/maps?q=${val('lat')},${val('lon')}`;
+}}
+function say(t,err=false){status.textContent=t;status.className='status '+(err?'err':'ok')}
+$('type').addEventListener('change',()=>{dynamic.innerHTML=fields[$('type').value];});
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logoData=r.result;$('logoOn').checked=true;say('Centre logo loaded. Generate again to apply it.')};r.readAsDataURL(f)});
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{$('dark').value=b.dataset.fg;$('light').value=b.dataset.bg});
+function opts(){return {width:1024,height:1024,type:'canvas',data:getData(),margin:Number($('margin').value)*8,qrOptions:{errorCorrectionLevel:$('ec').value},dotsOptions:{type:$('dots').value,color:$('dark').value},cornersSquareOptions:{type:$('eyes').value,color:$('dark').value},cornersDotOptions:{type:'dot',color:$('dark').value},backgroundOptions:{color:$('transparent').checked?'rgba(255,255,255,0)':$('light').value},image:$('logoOn').checked?logoData||undefined:undefined,imageOptions:{hideBackgroundDots:true,imageSize:.22,margin:5,crossOrigin:'anonymous'}}}
+function validate(){const d=getData();if(!d||d==='mailto:?subject=&body='||d==='tel:'||d==='SMSTO::'||d.includes('undefined'))throw Error('Please fill in the required content fields.');if($('type').value==='wifi'&&!val('ssid'))throw Error('Please enter the Wi-Fi network name.');if($('type').value==='email'&&!val('to'))throw Error('Please enter an email address.');if($('type').value==='phone'&&!val('number'))throw Error('Please enter a phone number.');if($('type').value==='location'&&(!val('lat')||!val('lon')))throw Error('Please enter both latitude and longitude.');if($('logoOn').checked&&!logoData)throw Error('Choose a centre logo image first.');return d}
+$('generate').onclick=()=>{try{validate();if(typeof QRCodeStyling==='undefined')throw Error('QR engine did not load. Check your internet connection and reload.');qr=new QRCodeStyling(opts());$('qr').innerHTML='';qr.append($('qr'));$('png').disabled=false;$('svg').disabled=false;say('QR code generated. Scan-test it before use.')}catch(e){say(e.message,true)}};
+$('png').onclick=async()=>{if(!qr)return;try{const size=Number($('size').value);qr.update({...opts(),width:size,height:size,type:'canvas'});await qr.download({name:'jayvox-qr-code',extension:'png'});say('High-resolution PNG exported.')}catch(e){say('PNG export failed: '+e.message,true)}};
+$('svg').onclick=async()=>{if(!qr)return;try{qr.update({...opts(),width:1024,height:1024,type:'svg'});await qr.download({name:'jayvox-qr-code',extension:'svg'});say('Vector SVG exported.')}catch(e){say('SVG export failed: '+e.message,true)}};
+$('reset').onclick=()=>{$('dots').value='square';$('eyes').value='square';$('dark').value='#10213b';$('light').value='#ffffff';$('size').value='1024';$('margin').value='4';$('ec').value='H';$('transparent').checked=false;$('logoOn').checked=false;$('logoFile').value='';logoData=null;qr=null;$('qr').innerHTML='<div class="placeholder"><span>▦</span>Your QR code will appear here</div>';$('png').disabled=true;$('svg').disabled=true;say('Design settings reset.')};
+})();
+</script>
+</body>
+</html>
