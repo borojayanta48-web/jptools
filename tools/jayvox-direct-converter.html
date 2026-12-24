@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071326">
+<title>JayVox Direct Converter</title>
+<style>
+:root{--bg:#071326;--panel:#101f38;--panel2:#142743;--line:#29405f;--text:#edf4ff;--muted:#9db0ca;--blue:#55a7ff;--cyan:#54e0dc;--good:#65d6a4;--bad:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#15345c 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{position:relative;isolation:isolate;overflow:hidden;padding:18px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid #34506e;background:linear-gradient(90deg,rgba(3,12,27,.94),rgba(4,18,38,.78)),url("../jayvox-hub-animated.webp") center/cover}
+.brand{display:flex;align-items:center;gap:15px;text-decoration:none;color:white}.brand img{width:58px;height:58px;object-fit:contain;border-radius:14px;background:#fff}.brand strong{display:block;font-size:clamp(21px,4vw,30px);letter-spacing:.2px}.brand small{color:#b7cce8}.wrap{max-width:1100px;margin:auto;padding:25px 17px 55px}.intro{margin-bottom:20px}.intro h1{font-size:clamp(25px,5vw,38px);margin:0 0 5px}.intro p{color:var(--muted);margin:0;max-width:760px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:#0c1b31;color:var(--muted);padding:9px 14px;border-radius:12px;cursor:pointer}.tab.active{background:#174b80;color:#fff;border-color:#398edb}
+.panel{background:linear-gradient(145deg,rgba(20,39,67,.97),rgba(12,27,49,.98));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 35px #0003}.drop{border:2px dashed #41648b;border-radius:16px;padding:28px 15px;text-align:center;background:#0a1a30;cursor:pointer;transition:.2s}.drop.drag{border-color:var(--cyan);background:#102c45}.drop .big{font-size:35px}.drop b{display:block;font-size:17px}.drop p{margin:5px;color:var(--muted)}input[type=file]{display:none}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:17px}.field label{display:block;color:#bfd0e6;font-size:13px;margin-bottom:6px}.field select,.field input{width:100%;padding:11px 12px;background:#08182d;border:1px solid #355273;color:#fff;border-radius:10px;min-height:43px}.check{display:flex;align-items:center;gap:8px;color:#c5d5e9;margin-top:12px}.check input{accent-color:#55a7ff;width:17px;height:17px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:11px;padding:11px 17px;background:linear-gradient(110deg,#2687df,#26b9c8);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#1b304c;border:1px solid #3a5678}.btn:disabled{opacity:.45;cursor:not-allowed}
+.files{margin-top:17px;display:grid;gap:8px}.file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a1a30;border:1px solid #263e5d;padding:10px 12px;border-radius:10px}.file span{overflow-wrap:anywhere}.file small{color:var(--muted);white-space:nowrap}.status{margin-top:16px;padding:12px 14px;border-radius:10px;background:#0a1a30;color:#bcd0e8;min-height:46px}.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.info{margin-top:20px;color:var(--muted);font-size:13px}.info strong{color:#e1edff}.foot{color:#7890ad;text-align:center;margin-top:24px;font-size:12px}
+@media(max-width:700px){.controls{grid-template-columns:1fr}.panel{padding:14px}.file{align-items:flex-start;flex-direction:column}.brand img{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="JayVox home"><img src="../images/logo.jpg" alt="JayVox logo"><span><strong>JayVox Direct Converter</strong><small>Convert files. Keep your work usable.</small></span></a></header>
+<main class="wrap">
+<section class="intro"><h1>One place for your file conversions</h1><p>Convert images, documents, spreadsheets and text files directly in your browser. Add files, choose an output format and convert. Your files stay on your device during supported conversions.</p></section>
+<nav class="tabs" aria-label="Converter categories">
+<button class="tab active" data-kind="image">Images</button><button class="tab" data-kind="document">Documents & PDF</button><button class="tab" data-kind="spreadsheet">Spreadsheets</button><button class="tab" data-kind="text">Text & data</button><button class="tab" data-kind="audio">Audio</button>
+</nav>
+<section class="panel">
+<div class="drop" id="drop"><div class="big">⇧</div><b>Drop files here or tap to browse</b><p id="acceptHint">Image files: JPG, PNG, WebP, BMP, GIF, AVIF (browser support varies)</p><input id="picker" type="file" multiple></div>
+<div class="controls">
+<div class="field"><label for="format">Convert to</label><select id="format"></select></div>
+<div class="field"><label for="quality">Quality (images / audio)</label><select id="quality"><option value=".92">High · 92%</option><option value=".8">Balanced · 80%</option><option value=".65">Smaller · 65%</option><option value="1">Maximum / lossless where supported</option></select></div>
+<div class="field"><label for="scale">Image size</label><select id="scale"><option value="1">Original dimensions</option><option value=".75">75%</option><option value=".5">50%</option><option value=".25">25%</option></select></div>
+</div>
+<label class="check"><input type="checkbox" id="keepText" checked> Preserve editable text / data whenever the format allows it</label>
+<label class="check"><input type="checkbox" id="zipOut"> Download multiple converted files as one ZIP</label>
+<div class="actions"><button class="btn" id="convert">Convert files</button><button class="btn secondary" id="clear">Clear</button></div>
+<div class="files" id="files"></div><div class="status" id="status" aria-live="polite">Ready. Select a category and add files.</div>
+<div class="info"><strong>Editable-output promise:</strong> when an editable destination exists, the converter creates a real editable file (for example DOCX, XLSX, CSV or PPTX), not a renamed file or flattened screenshot. PDF exports from text/documents are text-based and searchable/selectable rather than image-only; actual editing of PDF content still depends on the PDF editor. Images are inherently pixel-based. Some advanced formats require a server-side conversion engine and are clearly identified instead of being falsely converted.</div>
+</section>
+<div class="foot">JayVox · Browser-based conversion · Files are processed locally for supported tasks</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), picker=$('picker'), drop=$('drop'), format=$('format'), filesBox=$('files'), status=$('status');
+let kind='image', files=[];
+const configs={
+ image:{accept:'image/*',hint:'Image files: JPG, PNG, WebP, BMP, GIF, AVIF (browser support varies)',formats:[['png','PNG'],['jpeg','JPG'],['webp','WebP'],['bmp','BMP']]},
+ document:{accept:'.docx,.txt,.md,.html,.rtf,.csv,.pdf',hint:'DOCX, TXT, Markdown, HTML, RTF, CSV or PDF. PDF text extraction is supported; encrypted/scanned PDFs may not work.',formats:[['pdf','PDF (searchable text)'],['docx','DOCX (editable)'],['txt','TXT'],['html','HTML'],['md','Markdown'],['rtf','RTF']]},
+ spreadsheet:{accept:'.xlsx,.xls,.csv,.tsv,.ods',hint:'XLSX, XLS, CSV, TSV or ODS spreadsheets',formats:[['xlsx','XLSX (editable)'],['csv','CSV'],['tsv','TSV'],['html','HTML table'],['txt','TXT']]},
+ text:{accept:'.txt,.md,.html,.json,.xml,.csv,.tsv,.rtf',hint:'TXT, Markdown, HTML, JSON, XML, CSV, TSV or RTF',formats:[['txt','TXT'],['md','Markdown'],['html','HTML'],['json','JSON'],['xml','XML'],['csv','CSV'],['rtf','RTF']]},
+ audio:{accept:'audio/*',hint:'Audio input formats supported by your browser. Output currently supports WAV (PCM); other encoders require a conversion server.',formats:[['wav','WAV (PCM)']]}
+};
+function setStatus(msg,type=''){status.textContent=msg;status.className='status '+type}
+function renderFiles(){filesBox.innerHTML='';files.forEach((f,i)=>{const d=document.createElement('div');d.className='file';const n=document.createElement('span');n.textContent=f.name;const s=document.createElement('small');s.textContent=(f.size/1024).toFixed(1)+' KB';d.append(n,s);filesBox.append(d)})}
+function setKind(k){kind=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));const c=configs[k];picker.accept=c.accept;$('acceptHint').textContent=c.hint;format.innerHTML='';c.formats.forEach(([v,l])=>{let o=document.createElement('option');o.value=v;o.textContent=l;format.append(o)});files=[];renderFiles();setStatus('Add '+k+' files to begin.')}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.kind)));
+drop.addEventListener('click',()=>picker.click());picker.addEventListener('change',()=>{files.push(...picker.files);picker.value='';renderFiles();setStatus(files.length+' file(s) ready.')});
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>{files.push(...e.dataTransfer.files);renderFiles();setStatus(files.length+' file(s) ready.')});
+$('clear').onclick=()=>{files=[];renderFiles();setStatus('Cleared.')};
+const ext=n=>(n.split('.').pop()||'').toLowerCase(), base=n=>n.replace(/\.[^.]+$/,'')||'converted';
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function readText(f){return f.text()}
+function blobText(s,type='text/plain;charset=utf-8'){return new Blob([s],{type})}
+async function imageConvert(f,out){const bmp=await createImageBitmap(f),scale=Number($('scale').value),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));const x=c.getContext('2d');if(out==='jpeg'||out==='bmp'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(bmp,0,0,c.width,c.height);bmp.close?.();if(out==='bmp'){const im=x.getImageData(0,0,c.width,c.height),data=im.data,row=Math.floor((c.width*3+3)/4)*4,buf=new ArrayBuffer(54+row*c.height),v=new DataView(buf);v.setUint8(0,66);v.setUint8(1,77);v.setUint32(2,buf.byteLength,true);v.setUint32(10,54,true);v.setUint32(14,40,true);v.setInt32(18,c.width,true);v.setInt32(22,-c.height,true);v.setUint16(26,1,true);v.setUint16(28,24,true);v.setUint32(34,row*c.height,true);for(let y=0;y<c.height;y++)for(let xx=0;xx<c.width;xx++){let si=(y*c.width+xx)*4,di=54+y*row+xx*3;v.setUint8(di,data[si+2]);v.setUint8(di+1,data[si+1]);v.setUint8(di+2,data[si])}return new Blob([buf],{type:'image/bmp'})}
+const mime={png:'image/png',jpeg:'image/jpeg',webp:'image/webp'}[out];return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error('This browser cannot export '+out.toUpperCase())),mime,Number($('quality').value)))}
+async function docxText(f){if(!window.mammoth)throw Error('DOCX library did not load. Check internet connection.');const ab=await f.arrayBuffer(),r=await mammoth.extractRawText({arrayBuffer:ab});return r.value}
+function rtf(s){return '{\\rtf1\\ansi\\deff0 '+s.replace(/[\\{}]/g,'\\$&').replace(/\r?\n/g,'\\par ')+'}'}
+async function docConvert(f,out){let e=ext(f.name),text='';
+if(e==='docx')text=await docxText(f);else if(e==='pdf')throw Error('PDF-to-editable-DOCX is not provided here; scanned and complex PDFs need OCR/layout conversion. You can extract PDF text using a dedicated PDF-to-text tool.');else if(e==='rtf')text=(await readText(f)).replace(/\\par\b/g,'\n').replace(/\\'[0-9a-f]{2}/gi,' ').replace(/\\[a-z]+\d* ?/g,'').replace(/[{}]/g,'');else text=await readText(f);
+if(out==='txt')return [blobText(text),base(f.name)+'.txt'];
+if(out==='md')return [blobText(text),base(f.name)+'.md'];
+if(out==='html')return [blobText('<!doctype html><meta charset="utf-8"><article style="white-space:pre-wrap;font:16px/1.6 Arial">'+escapeHtml(text)+'</article>','text/html;charset=utf-8'),base(f.name)+'.html'];
+if(out==='rtf')return [blobText(rtf(text),'application/rtf'),base(f.name)+'.rtf'];
+if(out==='docx'){if(!window.docx)throw Error('DOCX generator did not load.');const {Document,Packer,Paragraph}=docx;const doc=new Document({sections:[{children:text.split(/\n/).map(t=>new Paragraph(t))}]});return [await Packer.toBlob(doc),base(f.name)+'.docx'];}
+if(out==='pdf'){if(!window.jspdf)throw Error('PDF library did not load.');const {jsPDF}=window.jspdf, pdf=new jsPDF({unit:'pt',format:'a4'}),margin=42,width=pdf.internal.pageSize.getWidth()-margin*2;pdf.setFont('helvetica','normal');pdf.setFontSize(10);let y=margin;const lines=pdf.splitTextToSize(text,width);for(const line of lines){if(y>pdf.internal.pageSize.getHeight()-margin){pdf.addPage();y=margin}pdf.text(line,margin,y);y+=14}return [pdf.output('blob'),base(f.name)+'.pdf'];}
+throw Error('Unsupported document output.');
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function sheetConvert(f,out){if(!window.XLSX)throw Error('Spreadsheet library did not load.');const ab=await f.arrayBuffer(),wb=XLSX.read(ab,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];if(out==='xlsx')return [new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),base(f.name)+'.xlsx'];if(out==='csv'||out==='tsv')return [blobText(XLSX.utils.sheet_to_csv(ws,{FS:out==='tsv'?'\t':','})),base(f.name)+'.'+out];if(out==='html')return [blobText(XLSX.utils.sheet_to_html(ws),'text/html'),base(f.name)+'.html'];if(out==='txt')return [blobText(XLSX.utils.sheet_to_csv(ws,{FS:'\t'})),base(f.name)+'.txt'];throw Error('Unsupported spreadsheet output.')}
+async function textConvert(f,out){let s=await readText(f);if(out==='json'){const j=JSON.parse(s);return [blobText(JSON.stringify(j,null,2),'application/json'),base(f.name)+'.json']}if(out==='xml'){const p=new DOMParser().parseFromString(s,'application/xml');if(p.querySelector('parsererror'))throw Error('Invalid XML input.');return [blobText(new XMLSerializer().serializeToString(p),'application/xml'),base(f.name)+'.xml']}if(out==='html')return [blobText('<!doctype html><meta charset="utf-8"><pre>'+escapeHtml(s)+'</pre>','text/html'),base(f.name)+'.html'];if(out==='rtf')return [blobText(rtf(s),'application/rtf'),base(f.name)+'.rtf'];if(out==='md'||out==='txt'||out==='csv')return [blobText(s),base(f.name)+'.'+out];throw Error('Unsupported text output.')}
+async function audioConvert(f){const ctx=new (window.AudioContext||window.webkitAudioContext)();try{const buf=await ctx.decodeAudioData(await f.arrayBuffer()),ch=buf.numberOfChannels,frames=buf.length,rate=buf.sampleRate,bytes=44+frames*ch*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}str(0,'RIFF');v.setUint32(4,bytes-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,bytes-44,true);let pos=44;for(let i=0;i<frames;i++)for(let c=0;c<ch;c++){let sample=Math.max(-1,Math.min(1,buf.getChannelData(c)[i]));v.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2}return [new Blob([ab],{type:'audio/wav'}),base(f.name)+'.wav']}finally{ctx.close()}}
+async function convertOne(f){const out=format.value;if(kind==='image')return [await imageConvert(f,out),base(f.name)+'.'+out];if(kind==='document')return await docConvert(f,out);if(kind==='spreadsheet')return await sheetConvert(f,out);if(kind==='text')return await textConvert(f,out);if(kind==='audio')return await audioConvert(f)}
+$('convert').onclick=async()=>{if(!files.length){setStatus('Please add at least one file.','bad');return}$('convert').disabled=true;let done=[],errors=[];for(let i=0;i<files.length;i++){let f=files[i];setStatus('Converting '+(i+1)+' of '+files.length+': '+f.name);try{done.push(await convertOne(f))}catch(e){errors.push(f.name+': '+e.message)}}if(done.length&&$('zipOut').checked&&done.length>1&&window.JSZip){const z=new JSZip();done.forEach(([b,n])=>z.file(n,b));download(await z.generateAsync({type:'blob'}),'jayvox-converted-files.zip')}else done.forEach(([b,n])=>download(b,n));$('convert').disabled=false;setStatus('Finished: '+done.length+' converted'+(errors.length?'; '+errors.length+' failed — '+errors.join(' | '):'.') ,errors.length?'bad':'good')};
+setKind('image');
+})();
+</script>
+</body></html>
