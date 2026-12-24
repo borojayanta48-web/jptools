@@ -2,249 +2,142 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Word Tool - JPTools</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1222">
+<title>JayVox Word Tool</title>
 <style>
-body{
-    margin:0;
-    font-family:Arial;
-    background:#0f172a;
-    color:white;
-    text-align:center;
-}
-
-header{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:10px;
-    background:#1e293b;
-}
-
-.container{
-    max-width:800px;
-    margin:auto;
-    padding:20px;
-}
-
-textarea{
-    width:100%;
-    height:150px;
-    padding:10px;
-    border-radius:8px;
-    border:none;
-    font-size:16px;
-}
-
-button{
-    margin:5px;
-    padding:10px;
-    border:none;
-    border-radius:8px;
-    background:#22c55e;
-    color:white;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#16a34a;
-}
-
-.card{
-    background:#1e293b;
-    padding:15px;
-    margin-top:10px;
-    border-radius:10px;
-}
-
-input{
-    padding:8px;
-    margin:5px;
-    border-radius:5px;
-    border:none;
-}
+:root{--bg:#0b1222;--panel:#131f34;--panel2:#192943;--line:#2a3b58;--text:#eef4ff;--muted:#9aacc7;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b3151 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:17px clamp(16px,4vw,36px);background:#101b2e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header img{width:48px;height:48px;object-fit:cover;border-radius:12px}header h1{font-size:clamp(20px,3vw,26px);margin:0;font-weight:750;letter-spacing:-.5px}header p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.wrap{max-width:1150px;margin:auto;padding:24px clamp(13px,3vw,28px) 48px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.intro h2{font-size:clamp(23px,4vw,32px);margin:0 0 4px;letter-spacing:-.8px}.intro p{color:var(--muted);margin:0}.pill{border:1px solid #31516d;color:#b9e8ff;border-radius:99px;padding:7px 12px;font-size:12px;white-space:nowrap}
+.editor{background:linear-gradient(145deg,#172740,#111d31);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 18px 55px #0003}
+.editor-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.editor-top strong{font-size:14px}.editor-top span{font-size:12px;color:var(--muted)}
+textarea{display:block;width:100%;min-height:310px;resize:vertical;background:#0b1425;color:#f2f7ff;border:1px solid #31435f;border-radius:14px;padding:18px;font:15px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;transition:.2s}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #38bdf822;outline:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+button,.btn{border:1px solid #344965;background:#20334e;color:#e9f2ff;padding:9px 13px;border-radius:10px;font-weight:650;font-size:13px;cursor:pointer;transition:.16s}
+button:hover{transform:translateY(-1px);background:#2a4264;border-color:#55769e}
+button.primary{background:linear-gradient(120deg,#0284c7,#4f46e5);border:0;color:white}
+button.green{background:#087e69;border-color:#11977f;color:#fff}
+button.danger{color:#ffc1cb;border-color:#74384a;background:#3b2030}
+button:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.stat b{display:block;font-size:22px;margin-top:3px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+.panel h3{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.panel p.hint{font-size:12px;color:var(--muted);margin:-6px 0 11px}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+input,select{width:100%;background:#0b1425;border:1px solid #344965;color:var(--text);border-radius:9px;padding:10px 11px;font:inherit;min-width:0}
+.field{display:flex;gap:8px;margin:8px 0}.field>*{flex:1}
+.check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin:8px 0}.check input{width:auto;accent-color:var(--accent)}
+.result{color:#c9d8ed;font-size:13px;min-height:22px;margin-top:8px;overflow-wrap:anywhere}
+.keyword-list{display:flex;flex-wrap:wrap;gap:7px}.keyword{background:#203b58;border:1px solid #315574;padding:5px 9px;border-radius:99px;font-size:12px;color:#c8edff}
+footer{text-align:center;color:#70839f;font-size:12px;padding:22px 0 0}
+@media(max-width:760px){.stats{grid-template-columns:repeat(3,1fr)}.intro{align-items:start;flex-direction:column}.grid{grid-template-columns:1fr}textarea{min-height:270px}header{position:static}}
+@media(max-width:390px){.stats{grid-template-columns:repeat(2,1fr)}.toolbar button{flex:1 1 auto}}
 </style>
 </head>
-
 <body>
-
 <header>
-<a href="../index.html">
-<img src="../images/logo.jpg" style="height:40px;">
-</a>
-<h2>📝 Word Tool</h2>
+<a href="../index.html" aria-label="JayVox home"><img src="../images/logo.jpg" alt="JayVox logo" onerror="this.style.display='none'"></a>
+<div><h1>📝 JayVox Word Tool</h1><p>Write • Edit • Transform • Analyse</p></div>
 </header>
-
-<div class="container">
-
-<textarea id="text" placeholder="Type or paste your text..."></textarea>
-
-<!-- MAIN ACTIONS -->
-<div>
-<button onclick="upper()">UPPER</button>
-<button onclick="lower()">lower</button>
-<button onclick="titleCase()">Title</button>
-<button onclick="reverse()">Reverse</button>
-<button onclick="removeSpaces()">Trim</button>
-<button onclick="sortLines()">Sort</button>
-<button onclick="removeDuplicate()">Unique</button>
-<button onclick="copy()">Copy</button>
-<button onclick="clearText()">Clear</button>
+<main class="wrap">
+<section class="intro"><div><h2>Your all-in-one text workspace</h2><p>Clean up text, transform writing, organise lines and inspect your content.</p></div><span class="pill">100% in your browser · No upload</span></section>
+<section class="editor">
+<div class="editor-top"><strong>✍️ TEXT EDITOR</strong><span id="saveState">Ready</span></div>
+<textarea id="text" spellcheck="true" placeholder="Start typing or paste your text here…"></textarea>
+<div class="toolbar">
+<button class="primary" data-action="undo">↶ Undo</button><button data-action="redo">↷ Redo</button><button data-action="copy">Copy text</button><button data-action="paste">Paste</button><button data-action="select">Select all</button><button class="danger" data-action="clear">Clear</button>
 </div>
-
-<!-- FIND REPLACE -->
-<div class="card">
-<h3>🔍 Find & Replace</h3>
-<input id="find" placeholder="Find">
-<input id="replace" placeholder="Replace">
-<br>
-<button onclick="replaceOne()">Replace One</button>
-<button onclick="replaceAll()">Replace All</button>
+</section>
+<section class="stats" aria-live="polite">
+<div class="stat"><small>Words</small><b id="words">0</b></div><div class="stat"><small>Characters</small><b id="chars">0</b></div><div class="stat"><small>No spaces</small><b id="nospace">0</b></div><div class="stat"><small>Sentences</small><b id="sentences">0</b></div><div class="stat"><small>Paragraphs</small><b id="paragraphs">0</b></div><div class="stat"><small>Read time</small><b id="read">0 min</b></div>
+</section>
+<section class="grid">
+<div class="panel"><h3>🔠 Case & text style</h3><div class="actions">
+<button data-action="upper">UPPERCASE</button><button data-action="lower">lowercase</button><button data-action="title">Title Case</button><button data-action="sentence">Sentence case</button><button data-action="alternate">aLtErNaTe</button><button data-action="inverse">iNVERSE cASE</button>
+</div></div>
+<div class="panel"><h3>🧹 Clean & format</h3><div class="actions">
+<button data-action="trim">Trim edges</button><button data-action="spaces">Fix extra spaces</button><button data-action="blank">Remove blank lines</button><button data-action="linespaces">Trim each line</button><button data-action="tabs">Tabs → spaces</button><button data-action="smartquotes">Smart quotes → plain</button>
+</div></div>
+<div class="panel"><h3>📑 Line tools</h3><div class="actions">
+<button data-action="sort">Sort A → Z</button><button data-action="sortdesc">Sort Z → A</button><button data-action="unique">Remove duplicate lines</button><button data-action="reverseLines">Reverse line order</button><button data-action="number">Number lines</button><button data-action="unnumber">Remove line numbers</button><button data-action="join">Join lines</button><button data-action="split">Split sentences to lines</button>
+</div></div>
+<div class="panel"><h3>🔁 Find & replace</h3><div class="field"><input id="find" placeholder="Find text"><input id="replace" placeholder="Replace with"></div>
+<label class="check"><input type="checkbox" id="caseSensitive"> Case-sensitive</label><label class="check"><input type="checkbox" id="wholeWord"> Whole words only</label><label class="check"><input type="checkbox" id="regex"> Use regular expression</label>
+<div class="actions"><button data-action="replaceOne">Replace next</button><button class="green" data-action="replaceAll">Replace all</button><button data-action="countMatches">Count matches</button></div><div class="result" id="findResult"></div>
 </div>
-
-<!-- EXPORT -->
-<div class="card">
-<h3>📤 Export</h3>
-<button onclick="printText()">🖨️ Print</button>
-<button onclick="downloadTXT()">📄 TXT</button>
-<button onclick="downloadPDF()">📕 PDF</button>
-</div>
-
-<!-- STATS -->
-<div class="card" id="stats"></div>
-
-<!-- EXTRA -->
-<div class="card" id="extra"></div>
-
-</div>
-
+<div class="panel"><h3>🔢 Convert & extract</h3><div class="actions">
+<button data-action="removeNumbers">Remove numbers</button><button data-action="keepNumbers">Keep numbers only</button><button data-action="removePunctuation">Remove punctuation</button><button data-action="extractEmails">Extract emails</button><button data-action="extractUrls">Extract URLs</button><button data-action="extractNumbers">Extract numbers</button>
+</div><p class="hint">Extraction replaces the editor text with the matching items.</p></div>
+<div class="panel"><h3>📤 Export & download</h3><div class="actions">
+<button class="primary" data-action="txt">Download TXT</button><button data-action="html">Download HTML</button><button data-action="csv">Download words CSV</button><button data-action="print">Print</button>
+</div><p class="hint">PDF: choose Print, then select “Save as PDF” in your browser's print dialog.</p></div>
+<div class="panel"><h3>📊 Writing insights</h3><div class="result" id="insights">Your writing statistics will appear here.</div></div>
+<div class="panel"><h3>🔥 Most-used keywords</h3><div class="keyword-list" id="keywords"><span class="result">Add text to see keyword frequency.</span></div></div>
+</section>
+<footer>JayVox Word Tool · Your text stays on this device.</footer>
+</main>
 <script>
-
-const t = document.getElementById("text");
-const stats = document.getElementById("stats");
-const extra = document.getElementById("extra");
-
-function updateStats(){
-    const text = t.value;
-
-    const words = text.trim().split(/\s+/).filter(Boolean);
-    const chars = text.length;
-    const sentences = text.split(/[.!?]/).filter(Boolean).length;
-    const readTime = Math.ceil(words.length / 200);
-
-    stats.innerHTML = `
-    📊 Words: ${words.length} |
-    Characters: ${chars} |
-    Sentences: ${sentences} |
-    ⏱️ Read Time: ${readTime} min
-    `;
-
-    keywordDensity(words);
+const el=id=>document.getElementById(id), editor=el('text');
+let history=[],future=[],lastValue='',historyTimer;
+const stopWords=new Set(('the a an and or but if then else of to in on at for from by with is are was were be been being it this that these those as i you he she we they them his her our your my me us do does did have has had can could will would should may might must not no yes so than too very into about over after before up down out').split(' '));
+function snapshot(){if(editor.value!==lastValue){history.push(lastValue);if(history.length>100)history.shift();future=[];lastValue=editor.value;}}
+function changed(){clearTimeout(historyTimer);historyTimer=setTimeout(snapshot,350);updateStats();}
+function setText(v){snapshot();editor.value=v;lastValue=v;updateStats();}
+function words(){return editor.value.trim().match(/\S+/g)||[];}
+function updateStats(){let s=editor.value,w=words(),sent=(s.match(/[.!?]+(?=\s|$)/g)||[]).length,paras=s.trim()?s.trim().split(/\n\s*\n/).length:0;
+el('words').textContent=w.length.toLocaleString();el('chars').textContent=s.length.toLocaleString();el('nospace').textContent=s.replace(/\s/g,'').length.toLocaleString();el('sentences').textContent=sent.toLocaleString();el('paragraphs').textContent=paras.toLocaleString();el('read').textContent=(w.length?Math.max(1,Math.ceil(w.length/200)):0)+' min';
+let avg=w.length?(w.reduce((n,x)=>n+x.length,0)/w.length).toFixed(1):0;el('insights').textContent=`Average word length: ${avg} characters · Average words per sentence: ${sent?(w.length/sent).toFixed(1):'—'} · Estimated speaking time: ${w.length?Math.ceil(w.length/130):0} min`;
+let freq={};w.forEach(x=>{let k=x.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(k.length>2&&!stopWords.has(k))freq[k]=(freq[k]||0)+1;});
+let top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10);el('keywords').innerHTML=top.length?top.map(([k,n])=>`<span class="keyword">${escapeHTML(k)} · ${n}</span>`).join(''):'<span class="result">No frequent keywords yet.</span>';
 }
-
-function keywordDensity(words){
-    const map = {};
-    words.forEach(w=>{
-        w = w.toLowerCase();
-        map[w] = (map[w] || 0) + 1;
-    });
-
-    let result = Object.entries(map)
-        .sort((a,b)=>b[1]-a[1])
-        .slice(0,5)
-        .map(([w,c])=>`${w} (${c})`)
-        .join(", ");
-
-    extra.innerHTML = `🔥 Top Keywords: ${result}`;
-}
-
-function upper(){ t.value = t.value.toUpperCase(); updateStats(); }
-function lower(){ t.value = t.value.toLowerCase(); updateStats(); }
-
-function titleCase(){
-    t.value = t.value.replace(/\w\S*/g,
-        txt=>txt.charAt(0).toUpperCase()+txt.substr(1).toLowerCase()
-    );
-    updateStats();
-}
-
-function reverse(){
-    t.value = t.value.split("").reverse().join("");
-    updateStats();
-}
-
-function removeSpaces(){
-    t.value = t.value.replace(/\s+/g," ").trim();
-    updateStats();
-}
-
-function sortLines(){
-    t.value = t.value.split("\n").sort().join("\n");
-    updateStats();
-}
-
-function removeDuplicate(){
-    let arr = t.value.split("\n");
-    t.value = [...new Set(arr)].join("\n");
-    updateStats();
-}
-
-function copy(){
-    navigator.clipboard.writeText(t.value);
-    alert("Copied!");
-}
-
-function clearText(){
-    t.value="";
-    updateStats();
-}
-
-// 🔍 FIND REPLACE
-function replaceOne(){
-    const find = document.getElementById("find").value;
-    const rep = document.getElementById("replace").value;
-
-    t.value = t.value.replace(find, rep);
-    updateStats();
-}
-
-function replaceAll(){
-    const find = document.getElementById("find").value;
-    const rep = document.getElementById("replace").value;
-
-    const regex = new RegExp(find, "g");
-    t.value = t.value.replace(regex, rep);
-    updateStats();
-}
-
-// 🖨️ PRINT
-function printText(){
-    const win = window.open();
-    win.document.write("<pre>"+t.value+"</pre>");
-    win.print();
-}
-
-// 📄 TXT DOWNLOAD
-function downloadTXT(){
-    const blob = new Blob([t.value], {type:"text/plain"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "jptools.txt";
-    a.click();
-}
-
-// 📕 PDF DOWNLOAD
-function downloadPDF(){
-    const win = window.open();
-    win.document.write("<pre>"+t.value+"</pre>");
-    win.print();
-}
-
-t.addEventListener("input", updateStats);
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function selectedTransform(fn){let start=editor.selectionStart,end=editor.selectionEnd;if(start!==end){let part=editor.value.slice(start,end);setText(editor.value.slice(0,start)+fn(part)+editor.value.slice(end));editor.focus();editor.setSelectionRange(start,start+fn(part).length);}else setText(fn(editor.value));}
+function findRegex(){let q=el('find').value;if(!q)return null;let pattern=el('regex').checked?q:q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(el('wholeWord').checked)pattern='\\b(?:'+pattern+')\\b';try{return new RegExp(pattern,el('caseSensitive').checked?'g':'gi')}catch(e){el('findResult').textContent='Invalid regular expression.';return null;}}
+const actions={
+undo(){if(!history.length)return;future.push(editor.value);editor.value=history.pop();lastValue=editor.value;updateStats();},
+redo(){if(!future.length)return;history.push(editor.value);editor.value=future.pop();lastValue=editor.value;updateStats();},
+copy:async()=>{try{await navigator.clipboard.writeText(editor.value);el('saveState').textContent='Copied to clipboard';}catch(e){editor.select();document.execCommand('copy');el('saveState').textContent='Copied';}},
+paste:async()=>{try{let x=await navigator.clipboard.readText();setText(editor.value.slice(0,editor.selectionStart)+x+editor.value.slice(editor.selectionEnd));}catch(e){el('saveState').textContent='Allow clipboard access to paste';}},
+select(){editor.focus();editor.select();},clear(){if(confirm('Clear all text?'))setText('');},
+upper:()=>selectedTransform(s=>s.toUpperCase()),lower:()=>selectedTransform(s=>s.toLowerCase()),
+title:()=>selectedTransform(s=>s.toLowerCase().replace(/(^|[\s([{'"“‘])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())),
+sentence:()=>selectedTransform(s=>s.toLowerCase().replace(/(^\s*|[.!?]\s+)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())),
+alternate:()=>selectedTransform(s=>[...s].map((c,i)=>i%2?c.toLowerCase():c.toUpperCase()).join('')),
+inverse:()=>selectedTransform(s=>[...s].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join('')),
+trim:()=>selectedTransform(s=>s.trim()),spaces:()=>selectedTransform(s=>s.replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim()),
+blank:()=>selectedTransform(s=>s.split('\n').filter(x=>x.trim()).join('\n')),linespaces:()=>selectedTransform(s=>s.split('\n').map(x=>x.trim()).join('\n')),
+tabs:()=>selectedTransform(s=>s.replace(/\t/g,'    ')),smartquotes:()=>selectedTransform(s=>s.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/—|–/g,'-')),
+sort:()=>selectedTransform(s=>s.split('\n').sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).join('\n')),
+sortdesc:()=>selectedTransform(s=>s.split('\n').sort((a,b)=>b.localeCompare(a,undefined,{sensitivity:'base'})).join('\n')),
+unique:()=>selectedTransform(s=>[...new Set(s.split('\n'))].join('\n')),
+reverseLines:()=>selectedTransform(s=>s.split('\n').reverse().join('\n')),
+number:()=>selectedTransform(s=>s.split('\n').map((x,i)=>`${i+1}. ${x}`).join('\n')),
+unnumber:()=>selectedTransform(s=>s.replace(/^\s*\d+[.)]\s?/gm,'')),
+join:()=>selectedTransform(s=>s.split('\n').map(x=>x.trim()).filter(Boolean).join(' ')),
+split:()=>selectedTransform(s=>s.replace(/([.!?])\s+/g,'$1\n')),
+replaceOne(){let r=findRegex();if(!r)return;let s=editor.value,idx=s.search(r);if(idx<0){el('findResult').textContent='No match found.';return;}let match=s.match(r);setText(s.slice(0,idx)+match[0].replace(r,el('replace').value)+s.slice(idx+match[0].length));el('findResult').textContent='Replaced one match.';},
+replaceAll(){let r=findRegex();if(!r)return;let count=(editor.value.match(r)||[]).length;setText(editor.value.replace(r,el('replace').value));el('findResult').textContent=`Replaced ${count} match(es).`;},
+countMatches(){let r=findRegex();if(!r)return;el('findResult').textContent=`${(editor.value.match(r)||[]).length} match(es) found.`;},
+removeNumbers:()=>selectedTransform(s=>s.replace(/\d+/g,'')),keepNumbers:()=>selectedTransform(s=>s.replace(/[^\d\s.,+-]/g,'')),
+removePunctuation:()=>selectedTransform(s=>s.replace(/[^\p{L}\p{N}\s]/gu,'')),
+extractEmails:()=>selectedTransform(s=>(s.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g)||[]).join('\n')),
+extractUrls:()=>selectedTransform(s=>(s.match(/https?:\/\/[^\s<>"']+/g)||[]).join('\n')),
+extractNumbers:()=>selectedTransform(s=>(s.match(/[-+]?\d*\.?\d+/g)||[]).join('\n')),
+txt:()=>download('jayvox-text.txt',editor.value,'text/plain;charset=utf-8'),
+html:()=>download('jayvox-text.html','<!doctype html><meta charset="utf-8"><title>JayVox Text</title><pre>'+escapeHTML(editor.value)+'</pre>','text/html;charset=utf-8'),
+csv:()=>download('jayvox-word-count.csv','Word,Count\n'+Object.entries(words().reduce((o,w)=>(o[w]=(o[w]||0)+1,o),{})).map(([w,n])=>'"'+w.replace(/"/g,'""')+'",'+n).join('\n'),'text/csv;charset=utf-8'),
+print(){let w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print.');return;}w.document.write('<!doctype html><meta charset="utf-8"><title>JayVox Text</title><style>body{font:14px/1.6 Arial;padding:30px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><pre>'+escapeHTML(editor.value)+'</pre>');w.document.close();w.focus();w.print();}
+};
+document.querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{let a=actions[b.dataset.action];if(a)a();}));
+editor.addEventListener('input',()=>{changed();el('saveState').textContent='Editing';});
+editor.addEventListener('blur',snapshot);
 updateStats();
-
 </script>
-
 </body>
 </html>
